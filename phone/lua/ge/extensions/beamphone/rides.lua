@@ -30,9 +30,12 @@ local CFG = {
 local ride = { phase = 'idle' }
 local pending = {}          -- orders offered to the phone but not accepted yet
 local nextId = 1
-local nodeCache = nil       -- built once per level
+local nodeCache = nil       -- current navgraph snapshot
+local nodeCacheSerial = nil  -- EarthNG changes buildSerial as its streamed road window moves
 local lastRequestAt = -100
 local clock = 0
+local earthNative, earthRouting, earthNavigator, earthGraphCache, earthGraphKey = nil, nil, nil, nil, nil
+local earthModulesTried = false
 local drawFails = 0
 
 local function emit(t)
@@ -58,10 +61,10 @@ local function playerState()
 end
 
 -- ------------------------------------------------------------------ road graph
-local function buildNodes()
+local function buildNodes(md)
   local out = { ids = {}, x = {}, y = {}, z = {}, n = 0, ok = false }
   local ok = pcall(function()
-    local md = map.getMap()
+    md = md or map.getMap()
     local nodes = md and md.nodes
     if not nodes then return end
     for id, nd in pairs(nodes) do
@@ -83,7 +86,15 @@ local function buildNodes()
 end
 
 local function nodes()
-  if not nodeCache then nodeCache = buildNodes() end
+  local md = nil
+  pcall(function() md = map.getMap() end)
+  local serial = md and md.buildSerial
+  -- Stock maps normally have no buildSerial and keep their cache for the level.
+  -- EarthNG rebuilds the nearby navgraph as the world streams, so rebuild only when its serial changes.
+  if not nodeCache or serial ~= nodeCacheSerial then
+    nodeCache = buildNodes(md)
+    nodeCacheSerial = serial
+  end
   return nodeCache
 end
 
@@ -159,18 +170,34 @@ local function pathPoints(idA, idB)
 end
 
 -- ------------------------------------------------------------------ world route + beacon
-local function setRoute(x, y, z)
-  ride.target = { x = x, y = y, z = z }
-  pcall(function()
-    if not core_groundMarkers then return end
-    if core_groundMarkers.setPath then core_groundMarkers.setPath(vec3(x, y, z))
-    elseif core_groundMarkers.setFocus then core_groundMarkers.setFocus(vec3(x, y, z)) end
-  end)
+local function setRoute(x, y, z, lat, lon)
+  ride.target = { x = x, y = y, z = z, lat = lat, lon = lon }
+  local usedEarthNav = false
+  if lat and lon and earthNavigator then
+    local me = playerState()
+    if me then
+      local ok = pcall(earthNavigator.setDestination, x, y, lat, lon, {x = me.x, y = me.y}, nil)
+      if ok then
+        local stateOk, state = pcall(function() return select(1, earthNavigator.info()) end)
+        usedEarthNav = stateOk and state ~= 'nograph'
+      end
+    end
+  end
+  ride.earthNav = usedEarthNav
+  if not usedEarthNav then
+    pcall(function()
+      if not core_groundMarkers then return end
+      if core_groundMarkers.setPath then core_groundMarkers.setPath(vec3(x, y, z))
+      elseif core_groundMarkers.setFocus then core_groundMarkers.setFocus(vec3(x, y, z)) end
+    end)
+  end
   ride.routeSetAt = clock
 end
 
 local function clearRoute()
   ride.target = nil
+  if ride.earthNav and earthNavigator then pcall(earthNavigator.clear) end
+  ride.earthNav = false
   pcall(function()
     if not core_groundMarkers then return end
     if core_groundMarkers.setPath then core_groundMarkers.setPath(nil)
@@ -179,6 +206,10 @@ local function clearRoute()
 end
 
 local function routeRemaining()
+  if ride.earthNav and earthNavigator and earthNavigator.info then
+    local ok, state, route, along = pcall(earthNavigator.info)
+    if ok and route and type(route.length) == 'number' then return math.max(0, route.length - (along or 0)) end
+  end
   local ok, v = pcall(function()
     local p = core_groundMarkers and core_groundMarkers.routePlanner and core_groundMarkers.routePlanner.path
     if type(p) == 'table' and #p > 1 and type(p[1].distToTarget) == 'number' then return p[1].distToTarget end
@@ -188,6 +219,10 @@ local function routeRemaining()
 end
 
 local function routeMissing()
+  if ride.earthNav then
+    local ok, state = pcall(function() return earthNavigator and earthNavigator.info and select(1, earthNavigator.info()) end)
+    return ok and (state == 'nograph' or state == 'error' or state == 'none' or state == 'noroute' or state == 'noroad' or state == 'far')
+  end
   local ok, v = pcall(function()
     local p = core_groundMarkers and core_groundMarkers.routePlanner and core_groundMarkers.routePlanner.path
     return type(p) ~= 'table' or #p < 2
@@ -225,6 +260,129 @@ M.onPreRender = function()
   if not ok then drawFails = drawFails + 1 end
 end
 
+
+-- ------------------------------------------------------------------ EarthNG global routing
+-- EarthNG's live map.getMap() is only the streamed road window. Its regional routing graphs
+-- cover installed packs and are the source for long-distance taxi offers and GPS.
+local function earthModules()
+  if not earthModulesTried then
+    earthModulesTried = true
+    local ok, v = pcall(require, 'ge/extensions/e2r/native')
+    if ok and type(v) == 'table' and type(v.routingRegions) == 'function' then earthNative = v end
+    ok, v = pcall(require, 'ge/extensions/e2r/routing')
+    if ok and type(v) == 'table' and type(v.decode) == 'function' and type(v.graph) == 'function' then earthRouting = v end
+    ok, v = pcall(require, 'ge/extensions/e2r/navigator')
+    if ok and type(v) == 'table' and type(v.setDestination) == 'function' then earthNavigator = v end
+  end
+  if earthNative and earthRouting then return earthNative, earthRouting, earthNavigator end
+  return nil
+end
+
+local function earthGraph(me, radius)
+  local native, routing = earthModules()
+  if not native or not earthNavigator then return nil end
+  local ok, lat, lon = pcall(native.toGeo, me.x, me.y)
+  if not ok or type(lat) ~= 'number' or type(lon) ~= 'number' then return nil end
+  local activePath, activeKey = native.routing()
+  if not activePath or not activeKey then return nil end
+  local cosLat = math.max(0.2, math.abs(math.cos(math.rad(lat))))
+  local dLat = radius / 110500 + 0.18
+  local dLon = radius / (110500 * cosLat) + 0.18
+  local okRegions, list = pcall(native.routingRegions, lat - dLat, lon - dLon, lat + dLat, lon + dLon)
+  if not okRegions or type(list) ~= 'table' then return nil end
+  local hasActive = false
+  for _, r in ipairs(list) do if r.key == activeKey then hasActive = true; break end end
+  if not hasActive then list[#list + 1] = {path = activePath, key = activeKey} end
+  if #list == 0 then return nil end
+  local keys = {activeKey}
+  for _, r in ipairs(list) do keys[#keys + 1] = tostring(r.key or r.path) end
+  table.sort(keys)
+  local key = table.concat(keys, '|')
+  if key ~= earthGraphKey then
+    local decoded = {}
+    for _, r in ipairs(list) do
+      local good, bytes = pcall(native.readBytes, r.path)
+      if good and type(bytes) == 'string' then
+        local decodedOk, graphRegion = pcall(routing.decode, bytes, r.toWorld)
+        if decodedOk and graphRegion then decoded[#decoded + 1] = graphRegion end
+      end
+    end
+    if #decoded == 0 then return nil end
+    local built, graph = pcall(routing.graph, decoded)
+    if not built or not graph or graph.n < 2 then return nil end
+    earthGraphCache, earthGraphKey = graph, key
+  end
+  return earthGraphCache, native, routing
+end
+
+local function earthPathPoints(route)
+  local pts = {}
+  if not route or type(route.points) ~= 'table' then return pts end
+  local n = #route.points / 2
+  local step = math.max(1, math.floor(n / 70))
+  for i = 1, n do
+    if (i - 1) % step == 0 or i == n then
+      pts[#pts + 1] = math.floor(route.points[i * 2 - 1] * 10) / 10
+      pts[#pts + 1] = math.floor(route.points[i * 2] * 10) / 10
+    end
+  end
+  return pts
+end
+
+local function earthOrder(me, minPick, maxPick, minTrip, maxTrip)
+  local graph, native, routing = earthGraph(me, maxPick + maxTrip)
+  if not graph then return nil end
+  local start = routing.nearest(graph, me.x, me.y)
+  if start == nil then return nil end
+
+  local near = {}
+  for k = 0, graph.n - 1 do
+    local dx, dy = graph.x[k] - me.x, graph.y[k] - me.y
+    local d = math.sqrt(dx * dx + dy * dy)
+    if d >= minPick * 0.55 and d <= maxPick * 0.9 then near[#near + 1] = k end
+  end
+  if #near == 0 then return nil end
+
+  for _ = 1, 24 do
+    local pi = near[math.random(#near)]
+    local pickupRoute = routing.route(graph, start, pi, nil, nil, nil)
+    local pick = pickupRoute and pickupRoute.length
+    if pick and pick >= minPick and pick <= maxPick then
+      local far = {}
+      for k = 0, graph.n - 1 do
+        if k ~= pi then
+          local dx, dy = graph.x[k] - graph.x[pi], graph.y[k] - graph.y[pi]
+          local d = math.sqrt(dx * dx + dy * dy)
+          if d >= minTrip * 0.55 and d <= maxTrip * 0.9 then far[#far + 1] = k end
+        end
+      end
+      for _2 = 1, 12 do
+        if #far == 0 then break end
+        local di = far[math.random(#far)]
+        local tripRoute = routing.route(graph, pi, di, nil, nil, nil)
+        local trip = tripRoute and tripRoute.length
+        if trip and trip >= minTrip and trip <= maxTrip then
+          local px, py = graph.x[pi], graph.y[pi]
+          local dx, dy = graph.x[di], graph.y[di]
+          local pOk, plat, plon = pcall(native.toGeo, px, py)
+          local dOk, dlat, dlon = pcall(native.toGeo, dx, dy)
+          if pOk and dOk and type(plat) == 'number' and type(plon) == 'number'
+              and type(dlat) == 'number' and type(dlon) == 'number' then
+            return {
+              px = px, py = py, pz = 0, dx = dx, dy = dy, dz = 0,
+              pick = pick, trip = trip, pickLat = plat, pickLon = plon,
+              dropLat = dlat, dropLon = dlon,
+              ptsPick = earthPathPoints(pickupRoute), pts = earthPathPoints(tripRoute),
+              earth = true
+            }
+          end
+        end
+      end
+    end
+  end
+  return nil
+end
+
 -- ------------------------------------------------------------------ orders
 -- The phone asks for an order: pickup within [minPick, maxPick] metres (by road) of the car, drop-off
 -- [minTrip, maxTrip] metres by road from there.
@@ -235,10 +393,26 @@ M.requestOrder = function(minPick, maxPick, minTrip, maxTrip)
   lastRequestAt = clock
   local me = playerState()
   if not me then emit({ type = 'order', ok = false, reason = 'novehicle' }); return end
+
+  -- Long pickup requests use EarthNG's installed regional routing packs, not map.getMap().
+  if maxPick > 10000 then
+    local o = nil
+    local ok = pcall(function() o = earthOrder(me, minPick, maxPick, minTrip, maxTrip) end)
+    if ok and o then
+      local id = nextId; nextId = nextId + 1
+      o.id = id
+      pending = {}
+      pending[id] = o
+      emit({ type = 'order', ok = true, id = id, px = o.px, py = o.py, dx = o.dx, dy = o.dy,
+        pick = o.pick, trip = o.trip, pts = o.pts, ptsPick = o.ptsPick })
+      return
+    end
+    -- If EarthNG routing packs are unavailable here, keep ordinary nearby orders working.
+    minPick, maxPick = 150, 1800
+  end
+
   local nc = nodes()
   if not nc.ok then emit({ type = 'order', ok = false, reason = 'noroads' }); return end
-
-  -- candidate pickups: straight distance a bit shorter than the allowed road distance
   local near = {}
   for i = 1, nc.n do
     local dx, dy = nc.x[i] - me.x, nc.y[i] - me.y
@@ -256,7 +430,6 @@ M.requestOrder = function(minPick, maxPick, minTrip, maxTrip)
       pick = math.sqrt(dx * dx + dy * dy) * 1.3
     end
     if pick and pick >= minPick and pick <= maxPick then
-      -- drop-off candidates around the pickup
       local far = {}
       for i = 1, nc.n do
         local dx, dy = nc.x[i] - nc.x[pi], nc.y[i] - nc.y[pi]
@@ -276,9 +449,10 @@ M.requestOrder = function(minPick, maxPick, minTrip, maxTrip)
           local px, py, pz = edgePoint(nc.ids[pi], nc.x[pi], nc.y[pi], nc.z[pi])
           local qx, qy, qz = edgePoint(nc.ids[di], nc.x[di], nc.y[di], nc.z[di])
           local o = { id = id, px = px, py = py, pz = pz, dx = qx, dy = qy, dz = qz, pick = pick, trip = trip }
-          pending = {}               -- only the newest offer can be accepted
+          pending = {}
           pending[id] = o
-          emit({ type = 'order', ok = true, id = id, px = o.px, py = o.py, dx = o.dx, dy = o.dy, pick = pick, trip = trip, pts = pathPoints(nc.ids[pi], nc.ids[di]), ptsPick = pathPoints(nc.ids[meIdx], nc.ids[pi]) })
+          emit({ type = 'order', ok = true, id = id, px = o.px, py = o.py, dx = o.dx, dy = o.dy,
+            pick = pick, trip = trip, pts = pathPoints(nc.ids[pi], nc.ids[di]), ptsPick = pathPoints(nc.ids[meIdx], nc.ids[pi]) })
           return
         end
       end
@@ -298,7 +472,7 @@ M.accept = function(id)
     m = { dist = 0, time = 0, maxKmh = 0, harsh = 0, bumps = 0 },
     hist = {}, harshT = 0, harshCool = 0, bumpCool = 0, lastMs = nil, hinted = false
   }
-  setRoute(o.px, o.py, o.pz)
+  setRoute(o.px, o.py, o.pz, o.pickLat, o.pickLon)
   emit({ type = 'phase', phase = 'toPickup' })
 end
 
@@ -399,7 +573,7 @@ M.onUpdate = function(dtReal, dtSim)
       ride.phase = 'toDrop'; ride.stopT = 0; ride.hinted = false; ride.elapsed = 0
       ride.m = { dist = 0, time = 0, maxKmh = 0, harsh = 0, bumps = 0 }
       ride.hist = {}; ride.lastMs = nil
-      setRoute(o.dx, o.dy, o.dz)
+      setRoute(o.dx, o.dy, o.dz, o.dropLat, o.dropLon)
       emit({ type = 'boarded' })
       return
     end
@@ -423,6 +597,9 @@ end
 -- a new level (or leaving it): nothing carries over except the money, which lives in the phone's own data
 M.onClientEndMission = function()
   nodeCache = nil
+  nodeCacheSerial = nil
+  earthGraphCache = nil
+  earthGraphKey = nil
   pending = {}
   if ride.phase ~= 'idle' then clearRoute(); ride = { phase = 'idle' } end
   emit({ type = 'reset' })

@@ -381,13 +381,17 @@
   }
   function requestOrder() {
     var u = U(), lvl = levelIdx(u.trips), sc = S.retry;
-    // most trips are short or medium; only now and then a long one
+    // Most pickups stay nearby; occasional EarthNG offers may be up to 100 km away.
+    var longPickup = Math.random() < 0.20;
+    var minPick = longPickup ? 8000 : Math.max(60, 150 * sc);
+    var maxPick = longPickup ? 100000 : Math.max(400, 1600 * sc);
+    // most passenger trips are short or medium
     var r = Math.random(), tmin, tmax, longMax = 5200 + lvl * 900;
     if (r < 0.45) { tmin = 600; tmax = 2000; }
     else if (r < 0.85) { tmin = 1800; tmax = 4200; }
     else { tmin = 3500; tmax = longMax; }
     S.reqPending = true; S.reqAt = now();
-    B().ride('requestOrder', Math.max(60, 150 * sc), Math.max(400, 1600 * sc), Math.max(300, tmin * sc), Math.max(900, tmax * sc));
+    B().ride('requestOrder', minPick, maxPick, Math.max(300, tmin * sc), Math.max(900, tmax * sc));
   }
   function scheduleNext(ms) { S.nextAt = now() + ms; }
 
@@ -625,7 +629,7 @@
       if (n - S.carAt > 12000) { S.carAt = n; W().requestVehicle(); }   // the player may have switched cars
       if (S.helloOk === null && n - S.helloAt > 3500) { S.helloOk = false; S.notice = 'ubNoModule'; S.noticeAt = n; render(); }
       if (S.helloOk === false) return;
-      if (S.reqPending && n - S.reqAt > 4500) { S.reqPending = false; scheduleNext(3000); }
+      if (S.reqPending && n - S.reqAt > 20000) { S.reqPending = false; scheduleNext(3000); }
       if (!S.reqPending && n >= S.nextAt) requestOrder();
     } else if (S.phase === 'offer') {
       var left = S.offerEnd - n;

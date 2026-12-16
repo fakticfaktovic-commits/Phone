@@ -17,6 +17,7 @@ local ARRIVE_DIST = 9        -- m: at the destination
 
 local clock = 0
 local nodeCache = nil
+local nodeCacheSerial = nil  -- EarthNG's streamed navgraph generation
 local ride = { phase = 'idle' }
 local departing = {}      -- taxis that have dropped their passenger and are driving off; each is removed 25 s later
 local lastCarId = nil     -- the last real car (not a pedestrian, not a taxi) the player drove
@@ -52,10 +53,13 @@ end
 
 -- ------------------------------------------------------------------ road graph
 local function nodes()
-  if nodeCache then return nodeCache end
+  local md = nil
+  pcall(function() md = map.getMap() end)
+  local serial = md and md.buildSerial
+  if nodeCache and serial == nodeCacheSerial then return nodeCache end
   local out = { ids = {}, x = {}, y = {}, z = {}, n = 0 }
   pcall(function()
-    local md = map.getMap()
+    md = md or map.getMap()
     for id, nd in pairs(md.nodes or {}) do
       local best = 0
       for _, link in pairs(nd.links or {}) do
@@ -70,6 +74,7 @@ local function nodes()
     end
   end)
   nodeCache = out
+  nodeCacheSerial = serial
   return out
 end
 
@@ -740,6 +745,7 @@ end
 
 M.onClientEndMission = function()
   nodeCache = nil
+  nodeCacheSerial = nil
   ride = { phase = 'idle' }
   choices = {}
   departing = {}
