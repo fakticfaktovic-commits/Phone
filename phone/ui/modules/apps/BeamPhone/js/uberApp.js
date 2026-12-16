@@ -40,7 +40,7 @@
     { n: 120, ru: 'Платина', en: 'Platinum', c: '#7fe3ff', bonus: 0.06 },
     { n: 300, ru: 'Алмаз', en: 'Diamond', c: '#b794ff', bonus: 0.08 }
   ];
-  var TARIFF = { base: 1.6, km: 0.95, min: 0.2, minFare: 3.2, pickKm: 0.35, fee: 0.02, fineUsd: 25 };
+  var TARIFF = { base: 2.0, km: 1.35, min: 0.25, minFare: 3.2, pickKm: 0.15, fee: 0.02, fineUsd: 25 };
   // the daily goals: earn this much in a day (in roubles; other currencies get the same amounts at their rate) and get the bonus
   var GOALS_RUB = [{ earn: 2500, bonus: 10000 }, { earn: 6000, bonus: 15000 }, { earn: 12000, bonus: 25000 }, { earn: 25000, bonus: 50000 }];
   function goalList() { return GOALS_RUB.map(function (g) { return { earn: P().fromUsd(g.earn / 90), bonus: P().fromUsd(g.bonus / 90) }; }); }
@@ -381,17 +381,12 @@
   }
   function requestOrder() {
     var u = U(), lvl = levelIdx(u.trips), sc = S.retry;
-    // EarthNG test build: request long-distance pickups every time (8–100 km).
-    var longPickup = true;
-    var minPick = longPickup ? 8000 : Math.max(60, 150 * sc);
-    var maxPick = longPickup ? 100000 : Math.max(400, 1600 * sc);
-    // most passenger trips are short or medium
-    var r = Math.random(), tmin, tmax, longMax = 5200 + lvl * 900;
-    if (r < 0.45) { tmin = 600; tmax = 2000; }
-    else if (r < 0.85) { tmin = 1800; tmax = 4200; }
-    else { tmin = 3500; tmax = longMax; }
+    // EarthNG: short pickup, long passenger journey.
+    // Pickup is 0.5–5 km; the passenger ride is 8–100 km.
+    var minPick = 500, maxPick = 5000;
+    var minTrip = 8000, maxTrip = 100000;
     S.reqPending = true; S.reqAt = now();
-    B().ride('requestOrder', minPick, maxPick, Math.max(300, tmin * sc), Math.max(900, tmax * sc));
+    B().ride('requestOrder', minPick, maxPick, minTrip, maxTrip);
   }
   function scheduleNext(ms) { S.nextAt = now() + ms; }
 
