@@ -277,7 +277,7 @@ end
 
 local function earthGraph(me, radius)
   local native, routing = earthModules()
-  if not native then return nil end
+  if not native or not earthNavigator then return nil end
   local ok, lat, lon = pcall(native.toGeo, me.x, me.y)
   if not ok or type(lat) ~= 'number' or type(lon) ~= 'number' then return nil end
   local _, activeKey = native.routing()
