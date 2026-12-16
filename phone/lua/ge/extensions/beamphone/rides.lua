@@ -591,6 +591,8 @@ end
 M.onClientEndMission = function()
   nodeCache = nil
   nodeCacheSerial = nil
+  earthGraphCache = nil
+  earthGraphKey = nil
   pending = {}
   if ride.phase ~= 'idle' then clearRoute(); ride = { phase = 'idle' } end
   emit({ type = 'reset' })
