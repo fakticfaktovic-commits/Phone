@@ -381,8 +381,8 @@
   }
   function requestOrder() {
     var u = U(), lvl = levelIdx(u.trips), sc = S.retry;
-    // Most pickups stay nearby; occasional EarthNG offers may be up to 100 km away.
-    var longPickup = Math.random() < 0.20;
+    // EarthNG test build: request long-distance pickups every time (8–100 km).
+    var longPickup = true;
     var minPick = longPickup ? 8000 : Math.max(60, 150 * sc);
     var maxPick = longPickup ? 100000 : Math.max(400, 1600 * sc);
     // most passenger trips are short or medium
