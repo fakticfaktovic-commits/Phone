@@ -1,0 +1,59 @@
+{
+  "news": [
+    {
+      "date": "2026",
+      "title": {
+        "ru": "BeamPhone 1.4",
+        "en": "BeamPhone 1.4"
+      },
+      "text": {
+        "ru": "Большое обновление про такси и деньги. Uber теперь работает в двух режимах: «Водитель» и «Пассажир». Пассажир выбирает место из списка или ставит свою метку на карте игры, затем класс такси, пожелание и карту оплаты, и за ним приезжает ИИ-такси: обычная машина из вашей библиотеки, в том числе модовая, едет спокойно по своей полосе и после поездки уезжает. У водителя появились цели дня с нарастающими бонусами, а класс теперь определяется только вашей машиной (комфорт ×1,4, бизнес ×2,2, премиум ×3,2, XL ×1,9); самолёты в такси не попадают, заказы бывают короткими, средними и длинными. На карте виден маршрут: синий до пассажира и зелёный до места высадки, а на экране заказа есть мини-карта с кнопкой «Развернуть». В «Банке» девять дизайнов карт (есть «Своё фото»), до пяти карт в разных валютах, пополнение между картами, Face ID в острове, штрафы с камер по реальной шкале с переключателем на странице «Штрафы», заправка и зарядка по настоящему уровню в машине и ремонт. Телефон больше не сбрасывается на экран блокировки после карты или Esc, горизонтальные списки прокручиваются мышью, а ползунки стали удобнее. Новые идеи и обновления выходят на Boosty.",
+        "en": "A big update about taxis and money. Uber now has two modes: Driver and Passenger. As a passenger you pick a place from the list or drop your own pin on the game map, then choose a taxi class, a request and a payment card, and an AI taxi comes for you: an ordinary car from your library, mods included, driving calmly in its own lane and leaving after the trip. Drivers get daily goals with growing bonuses, and the class now depends only on your car (Comfort ×1.4, Business ×2.2, Premium ×3.2, XL ×1.9); aircraft no longer end up as taxis, and orders come in short, medium and long. The map shows the route: blue to the passenger and green to the drop-off, and the order screen has a mini map with an Expand button. The Bank gets nine card designs (including Own Photo), up to five cards in different currencies, transfers between cards, Face ID in the island, speed-camera fines on a realistic scale with a switch on the Fines page, refuelling and charging based on the real level in your car, and repairs. The phone no longer drops back to the lock screen after the map or Esc, horizontal lists scroll with the mouse, and sliders are easier to use. New ideas and updates are posted on Boosty."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "ru": "BeamPhone 1.3",
+        "en": "BeamPhone 1.3"
+      },
+      "text": {
+        "ru": "Самое большое обновление. Приложение «Музыка» полностью переработано в стиле Apple Music: список с обложками, поиск, мини-плеер и экран «Сейчас играет» с цветом из обложки, избранным и перемешиванием. «Часы» тоже переделаны, в них появился будильник со звуком. Телефон теперь сам распознаёт аварию: тревога, отсчёт и звонок на 911. Новые приложения: «Телефон», «Заметки» (чек-листы и закрепление, хранятся постоянно), Telegram и «Стриминг» (Spotify, Яндекс Музыка, SoundCloud и VK Музыка, управляет плеером на ПК). Новая шторка управления: размытие, плавная анимация, рабочий фонарик, яркость до нуля. У телефона появились боковые кнопки (питание и громкость), а при первом запуске он подсказывает про F3. Остров умно прячет музыку, ввод с клавиатуры работает во всех полях, анимации приложений плавные, а Liquid Glass почти не нагружает игру. Новые идеи и обновления выходят на Boosty. Ещё в обновлении: при первом запуске телефон просит имя, регион и выдаёт номер; появились «Банк» (карта, PIN, платежи и траты) и «Uber»: работа в такси на любой карте с дорогами, заказы, маршрут и маркер в мире, оценки и чаевые за манеру езды, уровни и вывод заработка на карту. Баланс и профиль одинаковы на всех картах, а в настройках есть полный сброс. Дальше: приложения без кнопки выхода и без названия сверху (выход свайпом снизу), экран в приложении запоминается; в «Банке» дизайны карт (есть премиум), налоги, штрафы с камер и экран заправки или зарядки; в Uber новый дизайн, пожелания пассажиров, класс по вашей машине, фото машины, уведомления и режим пассажира с такси на ИИ; музыка остаётся в последней машине, из которой вы вышли.",
+        "en": "The biggest update so far. The Music app is completely redesigned in the Apple Music style: a track list with covers, search, a mini player and a Now Playing screen that takes its colour from the cover, with favourites and shuffle. The Clock app is reworked too, and now has alarms with sound. The phone can now detect a crash by itself: an alert, a countdown and a call to 911. New apps: Phone, Notes (checklists and pinning, saved permanently), Telegram and Streaming (Spotify, Yandex Music, SoundCloud and VK Music, controlling the player on your PC). A new Control Center: blur, smooth animation, a working flashlight and brightness all the way down. The phone gets side buttons (power and volume), and on first launch it tells you about F3. The island hides music only where it makes sense, keyboard input works in every field, app animations are smooth, and Liquid Glass barely loads the game. New ideas and updates are posted on Boosty. Also in this update: on first launch the phone asks for a name and a region and gives you a number; new Bank (card, PIN, payments and spending) and Uber apps: taxi work on any map with roads, trips, a route and a beacon in the world, ratings and tips for how you drive, levels and cash-out to your card. Balance and profile are the same on every map, and Settings has a full reset. Also: apps have no exit button and no app name on top (leave with the swipe from the bottom) and remember the screen you were on; the Bank gets card designs (some premium), taxes, speed-camera fines and a fuel or charging screen; Uber gets a new design, passenger requests, a class from your car, a car photo, notifications and a passenger mode with an AI taxi; the music stays in the last car you left."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "ru": "BeamPhone 1.2",
+        "en": "BeamPhone 1.2"
+      },
+      "text": {
+        "ru": "Обновление под BeamNG.drive 0.40. Полностью новые «Карты» в стиле Apple Maps: чёткие векторные дороги вместо пикселей, синий маршрут со стрелками направления и меткой, зум кнопками, колесом и перетаскиванием, светлая и тёмная карта, круглый знак ограничения скорости и плашка скорости, карточка маршрута с остатком пути и временем. Часы на экране блокировки с эффектом Liquid Glass как в iOS 26: обои просвечивают сквозь цифры, края преломляют свет и блестят. Новый шрифт Inter по всему телефону, близкий к системному шрифту Apple. Face ID с анимацией замка, батарея без обводки в стиле iOS 26 и исправленное открытие телефона на F3. Новые идеи и обновления выходят на Boosty.",
+        "en": "Update for BeamNG.drive 0.40. Brand-new Apple Maps-style Maps: crisp vector roads instead of pixels, a blue route with direction arrows and a destination pin, zoom with buttons, mouse wheel and drag, light and dark map, a round speed-limit sign with a speed badge, and a route card with remaining distance and time. Liquid Glass clock on the lock screen like iOS 26: the wallpaper shows through the digits, and the edges refract and catch the light. New Inter font across the whole phone, close to the Apple system font. Face ID with the lock animation, an outline-free iOS 26 battery and a fixed phone opening on F3. New ideas and updates are posted on Boosty."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "ru": "BeamPhone 1.1",
+        "en": "BeamPhone 1.1"
+      },
+      "text": {
+        "ru": "Dynamic Island с музыкой (обложка, эквалайзер по реальному звуку), уведомления как на iOS со стопками на экране блокировки, управление машиной с улицы после выхода по F (двигатель, фары, аварийка, багажник) и исправленный багажник. Новый звук в стиле премиальной аудиосистемы: глубокий упругий бас, чистый вокал, объём. Перемотка в виджете музыки и многое другое.",
+        "en": "Dynamic Island for music (cover art, equalizer driven by the real audio), iOS-style notifications with stacks on the lock screen, control your car from outside after pressing F (engine, lights, hazards, trunk) and a fixed trunk. New premium car-audio sound: deep tight bass, clear vocals, wide space. Seek bar in the music widget and more."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "ru": "BeamPhone 1.0",
+        "en": "BeamPhone 1.0"
+      },
+      "text": {
+        "ru": "Первый релиз: музыка, карты, погода, калькулятор, часы, Dragy и многое другое. Новые идеи и обновления выходят на Boosty.",
+        "en": "First release: music, maps, weather, calculator, clock, Dragy and more. New ideas and updates are posted on Boosty."
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+/* BeamPhone :: styles/clean.css -- apps have no round "back to home" button and no app name on top: leaving an app is the swipe from the bottom. */
+.bp-hd-right { justify-content: flex-end; }
+.bp-hd-center { justify-content: center; }
+.bp-app-header { padding-top: 0; }
+.bp-ym-HdrBtn[data-bp="back-home"], .bp-sp-icon-btn[data-bp="back-home"], .bp-vk-hdr-btn[data-bp="back-home"], .bp-sc-circle-btn[data-bp="back-home"] { display: none; }
+.bp-ym-top-header::before, .bp-sp-header::before, .bp-vk-header::before { content: ''; flex: none; width: 34px; height: 34px; }
+.bp-mu-top { justify-content: flex-end; }
+
+/* the "5G" label sits on the same line as the bars and the battery */
+.bp-status-5g { display: inline-flex; align-items: center; height: 12px; line-height: 12px; transform: translateY(1px); }
+/* the music title shares its row with the two round buttons */
+.bp-mu-top { position: relative; z-index: 2; margin-bottom: -40px; padding-top: 0; pointer-events: none; }
+.bp-mu-top > * { pointer-events: auto; }
+.bp-mu-big { padding-top: 0; }
+
+/* a little more air under the status bar in the apps that start with a big title */
+.bp-view-clockx .bp-ck-panel, .bp-ck-sheet, .bp-mu-lib, .bp-view-notes .bp-na-screen, .bp-view-phone .bp-pa-panel, .bp-pa-contact { padding-top: calc(11% + 14px); }

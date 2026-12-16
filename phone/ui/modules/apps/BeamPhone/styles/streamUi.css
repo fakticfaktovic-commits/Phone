@@ -1,0 +1,139 @@
+/* BeamPhone :: styles/streamUi.css -- style picker, player settings sheet and PC connection guide.
+   Plain iOS look: black, grouped lists, one blue accent, big titles. No backdrop-filter anywhere. */
+.bp-mp-selector,
+.bp-ym-tutorial {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 58px 20px 24px;
+  background: #121214;   /* a hair lighter than the island's pure black, so the island stays visible */
+  color: #fff;
+}
+.bp-mp-selector.bp-mp-open,
+.bp-mp-selector.bp-sel-open,
+.bp-ym-tutorial.bp-tut-open { display: flex; }
+
+.bp-st-nav { display: flex; align-items: center; justify-content: space-between; min-height: 24px; }
+.bp-st-link {
+  background: none; border: 0; padding: 4px 2px; margin: 0;
+  color: #0a84ff; font: inherit; font-size: 16px; cursor: pointer;
+}
+.bp-st-link:active { opacity: 0.5; }
+
+.bp-st-title { margin: 20px 0 4px; font-size: 32px; line-height: 1.1; font-weight: 700; letter-spacing: -0.7px; }
+.bp-st-sub, .bp-st-lead { font-size: 16px; line-height: 1.4; color: rgba(235, 235, 245, 0.62); }
+.bp-st-lead { margin-bottom: 20px; }
+.bp-st-foot, .bp-st-note { margin: 12px 6px 0; font-size: 13px; line-height: 1.4; color: rgba(235, 235, 245, 0.45); }
+
+/* grouped list */
+.bp-st-list, .bp-st-group {
+  background: #1c1c1e;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.bp-st-list { margin-top: 28px; }
+.bp-st-row {
+  position: relative; display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 10px 14px; background: none; border: 0; color: #fff; font: inherit; font-size: 17px; text-align: left; cursor: pointer;
+}
+.bp-st-row + .bp-st-row::before { content: ''; position: absolute; top: 0; left: 64px; right: 0; height: 0.5px; background: rgba(84, 84, 88, 0.65); }
+.bp-st-row:active { background: rgba(255, 255, 255, 0.08); }
+.bp-st-ico { flex: none; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.bp-st-ico svg { width: 62%; height: 62%; }
+.bp-st-name { flex: 1; }
+.bp-st-end::after { content: '\203A'; font-size: 24px; line-height: 1; color: rgba(235, 235, 245, 0.3); }
+.bp-st-row[data-active="1"] .bp-st-end::after { content: '\2713'; font-size: 18px; font-weight: 600; color: #0a84ff; }
+
+/* connection guide */
+.bp-st-dots { display: flex; justify-content: center; gap: 7px; margin-top: 6px; }
+.bp-st-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.22); }
+.bp-st-dot[data-active="1"] { background: #fff; }
+.bp-st-wz-body { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.bp-ym-tut-panel { display: none; }
+.bp-ym-tut-panel[data-active="1"] { display: block; }
+.bp-st-pathbox { padding: 12px 14px; }
+.bp-st-path { font-family: ui-monospace, Consolas, monospace; font-size: 12px; line-height: 1.4; color: rgba(235, 235, 245, 0.75); word-break: break-all; cursor: pointer; }
+.bp-st-status { display: flex; align-items: center; gap: 12px; padding: 15px 14px; font-size: 16px; }
+.bp-ym-tut-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #ff9f0a; }
+.bp-ym-tut-dot[data-ok="1"] { background: #30d158; }
+.bp-st-btn-soft {
+  display: block; width: 100%; margin-top: 14px; padding: 13px; border: 0; border-radius: 12px;
+  background: rgba(10, 132, 255, 0.16); color: #0a84ff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
+}
+.bp-st-btn-soft:active { opacity: 0.6; }
+.bp-st-foot-actions { padding-top: 10px; }
+.bp-st-btn {
+  display: block; width: 100%; padding: 15px; border: 0; border-radius: 14px;
+  background: #0a84ff; color: #fff; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer;
+}
+.bp-st-btn[data-ready="0"] { background: rgba(120, 120, 128, 0.32); color: rgba(255, 255, 255, 0.55); }
+.bp-st-btn:active { opacity: 0.7; }
+.bp-ym-toast {
+  position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 13px; color: rgba(235, 235, 245, 0.6);
+}
+.bp-ym-toast:empty { display: none; }
+
+/* player settings: iOS bottom sheet (dim scrim, no blur: the blur used to poke out of the phone's rounded corners) */
+.bp-ym-settings-menu {
+  position: absolute; inset: 0; z-index: 40; display: none; flex-direction: column; justify-content: flex-end;
+  padding: 0 10px 10px; box-sizing: border-box; background: rgba(0, 0, 0, 0.45);
+}
+.bp-ym-settings-menu.bp-menu-open { display: flex; }
+.bp-st-sheet {
+  padding: 8px 14px 16px; border-radius: 30px; background: rgba(38, 38, 42, 0.98);
+  box-shadow: inset 0 0 0 0.6px rgba(255, 255, 255, 0.14), inset 1.4px 1.8px 0.7px -0.7px rgba(255, 255, 255, 0.45), 0 14px 40px rgba(0, 0, 0, 0.5);
+}
+.bp-st-grab { width: 36px; height: 5px; margin: 4px auto 8px; border-radius: 3px; background: rgba(235, 235, 245, 0.3); }
+.bp-st-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 12px; }
+.bp-st-sheet-title { font-size: 17px; font-weight: 600; }
+.bp-st-sheet .bp-st-group { background: rgba(120, 120, 128, 0.2); }
+.bp-st-sheet .bp-st-group + .bp-st-group { margin-top: 10px; }
+.bp-st-item {
+  position: relative; display: flex; align-items: center; justify-content: space-between; width: 100%;
+  padding: 14px; background: none; border: 0; color: #fff; font: inherit; font-size: 16px; text-align: left; cursor: pointer;
+}
+.bp-st-item + .bp-st-item::before { content: ''; position: absolute; top: 0; left: 14px; right: 0; height: 0.5px; background: rgba(84, 84, 88, 0.65); }
+.bp-st-item:active { background: rgba(255, 255, 255, 0.08); }
+.bp-st-item-val { display: flex; align-items: center; gap: 6px; color: rgba(235, 235, 245, 0.55); }
+.bp-st-chev::after { content: '\203A'; font-size: 22px; line-height: 1; color: rgba(235, 235, 245, 0.3); }
+.bp-st-vol { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.bp-st-vol .bp-ym-vol-mute-mini { flex: none; width: 24px; height: 24px; padding: 0; background: none; border: 0; color: rgba(235, 235, 245, 0.7); cursor: pointer; }
+.bp-st-vol .bp-ym-vol-mute-mini svg { width: 100%; height: 100%; }
+.bp-st-vol .bp-ym-vol-slider { flex: 1; min-width: 0; height: 4px; margin: 0; accent-color: #fff; cursor: pointer; }
+.bp-st-vol .bp-ym-vol-pct { flex: none; min-width: 38px; text-align: right; font-size: 14px; color: rgba(235, 235, 245, 0.6); font-variant-numeric: tabular-nums; }
+
+/* volume slider: white fill, white thumb */
+.bp-st-vol .bp-ym-vol-slider {
+  -webkit-appearance: none; appearance: none; border-radius: 2px; outline: none;
+  background: linear-gradient(to right, #fff var(--fill, 80%), rgba(255, 255, 255, 0.25) var(--fill, 80%));
+}
+.bp-st-vol .bp-ym-vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; border: 0; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+[data-bp="ym-diag"] { word-break: break-all; }
+
+/* until the bridge state is known the player stays invisible, so the guide never flashes behind it */
+.bp-view-ymusic.bp-ym-deciding { opacity: 0; }
+
+/* volume popover: a glass pill with a real slider, opened by the speaker button */
+.bp-ym-volpop {
+  position: absolute; left: 7%; right: 7%; z-index: 30; display: none; align-items: center; gap: 12px;
+  padding: 0 16px; height: 54px; box-sizing: border-box; border-radius: 27px;
+  background: rgba(38, 38, 42, 0.96); color: #fff;
+  box-shadow: inset 0 0 0 0.6px rgba(255, 255, 255, 0.16), inset 1.4px 1.8px 0.7px -0.7px rgba(255, 255, 255, 0.5), 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.bp-ym-volpop.bp-open { display: flex; }
+.bp-ym-volpop .bp-ym-vol-mute-mini { flex: none; width: 24px; height: 24px; padding: 0; background: none; border: 0; color: rgba(235, 235, 245, 0.8); cursor: pointer; }
+.bp-ym-volpop .bp-ym-vol-mute-mini svg { width: 100%; height: 100%; }
+.bp-ym-volpop .bp-ym-vol-slider {
+  flex: 1; min-width: 0; height: 4px; margin: 0; cursor: pointer; -webkit-appearance: none; appearance: none; border-radius: 2px; outline: none;
+  background: linear-gradient(to right, #fff var(--fill, 80%), rgba(255, 255, 255, 0.25) var(--fill, 80%));
+}
+.bp-ym-volpop .bp-ym-vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+}
+.bp-ym-volpop .bp-ym-vol-pct { flex: none; min-width: 40px; text-align: right; font-size: 14px; color: rgba(235, 235, 245, 0.7); font-variant-numeric: tabular-nums; }
