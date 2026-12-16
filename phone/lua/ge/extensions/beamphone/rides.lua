@@ -407,8 +407,10 @@ M.requestOrder = function(minPick, maxPick, minTrip, maxTrip)
         pick = o.pick, trip = o.trip, pts = o.pts, ptsPick = o.ptsPick })
       return
     end
-    -- If EarthNG routing packs are unavailable here, keep ordinary nearby orders working.
-    minPick, maxPick = 150, 1800
+    -- Do not silently downgrade a requested long-distance order to a nearby one.
+    -- The phone will retry; a missing routing pack must be visible as a failed long-order attempt.
+    emit({ type = 'order', ok = false, reason = 'earthnoroute' })
+    return
   end
 
   local nc = nodes()
