@@ -168,18 +168,31 @@ local function pathPoints(idA, idB)
 end
 
 -- ------------------------------------------------------------------ world route + beacon
-local function setRoute(x, y, z)
-  ride.target = { x = x, y = y, z = z }
-  pcall(function()
-    if not core_groundMarkers then return end
-    if core_groundMarkers.setPath then core_groundMarkers.setPath(vec3(x, y, z))
-    elseif core_groundMarkers.setFocus then core_groundMarkers.setFocus(vec3(x, y, z)) end
-  end)
+local function setRoute(x, y, z, lat, lon)
+  ride.target = { x = x, y = y, z = z, lat = lat, lon = lon }
+  local usedEarthNav = false
+  if lat and lon and earthNavigator then
+    local me = playerState()
+    if me then
+      local ok = pcall(earthNavigator.setDestination, x, y, lat, lon, {x = me.x, y = me.y}, nil)
+      usedEarthNav = ok
+    end
+  end
+  ride.earthNav = usedEarthNav
+  if not usedEarthNav then
+    pcall(function()
+      if not core_groundMarkers then return end
+      if core_groundMarkers.setPath then core_groundMarkers.setPath(vec3(x, y, z))
+      elseif core_groundMarkers.setFocus then core_groundMarkers.setFocus(vec3(x, y, z)) end
+    end)
+  end
   ride.routeSetAt = clock
 end
 
 local function clearRoute()
   ride.target = nil
+  if ride.earthNav and earthNavigator then pcall(earthNavigator.clear) end
+  ride.earthNav = false
   pcall(function()
     if not core_groundMarkers then return end
     if core_groundMarkers.setPath then core_groundMarkers.setPath(nil)
@@ -188,6 +201,10 @@ local function clearRoute()
 end
 
 local function routeRemaining()
+  if ride.earthNav and earthNavigator and earthNavigator.info then
+    local ok, state, route, along = pcall(earthNavigator.info)
+    if ok and route and type(route.length) == 'number' then return math.max(0, route.length - (along or 0)) end
+  end
   local ok, v = pcall(function()
     local p = core_groundMarkers and core_groundMarkers.routePlanner and core_groundMarkers.routePlanner.path
     if type(p) == 'table' and #p > 1 and type(p[1].distToTarget) == 'number' then return p[1].distToTarget end
@@ -197,6 +214,10 @@ local function routeRemaining()
 end
 
 local function routeMissing()
+  if ride.earthNav then
+    local ok, state = pcall(function() return earthNavigator and earthNavigator.info and select(1, earthNavigator.info()) end)
+    return ok and (state == 'nograph' or state == 'error' or state == 'none')
+  end
   local ok, v = pcall(function()
     local p = core_groundMarkers and core_groundMarkers.routePlanner and core_groundMarkers.routePlanner.path
     return type(p) ~= 'table' or #p < 2
@@ -445,7 +466,7 @@ M.accept = function(id)
     m = { dist = 0, time = 0, maxKmh = 0, harsh = 0, bumps = 0 },
     hist = {}, harshT = 0, harshCool = 0, bumpCool = 0, lastMs = nil, hinted = false
   }
-  setRoute(o.px, o.py, o.pz)
+  setRoute(o.px, o.py, o.pz, o.pickLat, o.pickLon)
   emit({ type = 'phase', phase = 'toPickup' })
 end
 
@@ -546,7 +567,7 @@ M.onUpdate = function(dtReal, dtSim)
       ride.phase = 'toDrop'; ride.stopT = 0; ride.hinted = false; ride.elapsed = 0
       ride.m = { dist = 0, time = 0, maxKmh = 0, harsh = 0, bumps = 0 }
       ride.hist = {}; ride.lastMs = nil
-      setRoute(o.dx, o.dy, o.dz)
+      setRoute(o.dx, o.dy, o.dz, o.dropLat, o.dropLon)
       emit({ type = 'boarded' })
       return
     end
