@@ -629,7 +629,7 @@
       if (n - S.carAt > 12000) { S.carAt = n; W().requestVehicle(); }   // the player may have switched cars
       if (S.helloOk === null && n - S.helloAt > 3500) { S.helloOk = false; S.notice = 'ubNoModule'; S.noticeAt = n; render(); }
       if (S.helloOk === false) return;
-      if (S.reqPending && n - S.reqAt > 4500) { S.reqPending = false; scheduleNext(3000); }
+      if (S.reqPending && n - S.reqAt > 20000) { S.reqPending = false; scheduleNext(3000); }
       if (!S.reqPending && n >= S.nextAt) requestOrder();
     } else if (S.phase === 'offer') {
       var left = S.offerEnd - n;
