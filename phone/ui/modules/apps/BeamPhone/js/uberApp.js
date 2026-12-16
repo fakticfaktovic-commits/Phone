@@ -381,10 +381,19 @@
   }
   function requestOrder() {
     var u = U(), lvl = levelIdx(u.trips), sc = S.retry;
-    // EarthNG: short pickup, long passenger journey.
-    // Pickup is 0.5–5 km; the passenger ride is 8–100 km.
-    var minPick = 500, maxPick = 5000;
-    var minTrip = 8000, maxTrip = 100000;
+    // Mixed taxi demand: short trips are common, medium trips regular,
+    // and long cross-region trips are rare but remain available on EarthNG.
+    // Pickup is always kept close; the selected range is the passenger journey.
+    var roll = Math.random();
+    var minPick = 150, maxPick = 1800;
+    var minTrip, maxTrip;
+    if (roll < 0.65) {          // 65% short: 0.8–8 km
+      minTrip = 800; maxTrip = 8000;
+    } else if (roll < 0.92) {   // 27% medium: 8–30 km
+      minTrip = 8000; maxTrip = 30000;
+    } else {                    // 8% long: 30–100 km
+      minTrip = 30000; maxTrip = 100000;
+    }
     S.reqPending = true; S.reqAt = now();
     B().ride('requestOrder', minPick, maxPick, minTrip, maxTrip);
   }
