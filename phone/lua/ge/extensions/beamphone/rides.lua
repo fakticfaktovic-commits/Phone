@@ -283,13 +283,17 @@ local function earthGraph(me, radius)
   if not native or not earthNavigator then return nil end
   local ok, lat, lon = pcall(native.toGeo, me.x, me.y)
   if not ok or type(lat) ~= 'number' or type(lon) ~= 'number' then return nil end
-  local _, activeKey = native.routing()
-  if not activeKey then return nil end
+  local activePath, activeKey = native.routing()
+  if not activePath or not activeKey then return nil end
   local cosLat = math.max(0.2, math.abs(math.cos(math.rad(lat))))
   local dLat = radius / 110500 + 0.18
   local dLon = radius / (110500 * cosLat) + 0.18
   local okRegions, list = pcall(native.routingRegions, lat - dLat, lon - dLon, lat + dLat, lon + dLon)
-  if not okRegions or type(list) ~= 'table' or #list == 0 then return nil end
+  if not okRegions or type(list) ~= 'table' then return nil end
+  local hasActive = false
+  for _, r in ipairs(list) do if r.key == activeKey then hasActive = true; break end end
+  if not hasActive then list[#list + 1] = {path = activePath, key = activeKey} end
+  if #list == 0 then return nil end
   local keys = {activeKey}
   for _, r in ipairs(list) do keys[#keys + 1] = tostring(r.key or r.path) end
   table.sort(keys)
