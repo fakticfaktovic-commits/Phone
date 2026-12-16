@@ -177,7 +177,10 @@ local function setRoute(x, y, z, lat, lon)
     local me = playerState()
     if me then
       local ok = pcall(earthNavigator.setDestination, x, y, lat, lon, {x = me.x, y = me.y}, nil)
-      usedEarthNav = ok
+      if ok then
+        local stateOk, state = pcall(function() return select(1, earthNavigator.info()) end)
+        usedEarthNav = stateOk and state ~= 'nograph'
+      end
     end
   end
   ride.earthNav = usedEarthNav
@@ -218,7 +221,7 @@ end
 local function routeMissing()
   if ride.earthNav then
     local ok, state = pcall(function() return earthNavigator and earthNavigator.info and select(1, earthNavigator.info()) end)
-    return ok and (state == 'nograph' or state == 'error' or state == 'none')
+    return ok and (state == 'nograph' or state == 'error' or state == 'none' or state == 'noroute' or state == 'noroad' or state == 'far')
   end
   local ok, v = pcall(function()
     local p = core_groundMarkers and core_groundMarkers.routePlanner and core_groundMarkers.routePlanner.path
