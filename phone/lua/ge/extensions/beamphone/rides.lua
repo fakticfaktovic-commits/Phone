@@ -395,7 +395,7 @@ M.requestOrder = function(minPick, maxPick, minTrip, maxTrip)
   if not me then emit({ type = 'order', ok = false, reason = 'novehicle' }); return end
 
   -- Long pickup requests use EarthNG's installed regional routing packs, not map.getMap().
-  if maxPick > 10000 then
+  if maxTrip > 10000 then
     local o = nil
     local ok = pcall(function() o = earthOrder(me, minPick, maxPick, minTrip, maxTrip) end)
     if ok and o then
