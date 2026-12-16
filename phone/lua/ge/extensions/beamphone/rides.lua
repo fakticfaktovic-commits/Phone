@@ -30,7 +30,8 @@ local CFG = {
 local ride = { phase = 'idle' }
 local pending = {}          -- orders offered to the phone but not accepted yet
 local nextId = 1
-local nodeCache = nil       -- built once per level
+local nodeCache = nil       -- current navgraph snapshot
+local nodeCacheSerial = nil  -- EarthNG changes buildSerial as its streamed road window moves
 local lastRequestAt = -100
 local clock = 0
 local drawFails = 0
@@ -58,10 +59,10 @@ local function playerState()
 end
 
 -- ------------------------------------------------------------------ road graph
-local function buildNodes()
+local function buildNodes(md)
   local out = { ids = {}, x = {}, y = {}, z = {}, n = 0, ok = false }
   local ok = pcall(function()
-    local md = map.getMap()
+    md = md or map.getMap()
     local nodes = md and md.nodes
     if not nodes then return end
     for id, nd in pairs(nodes) do
@@ -83,7 +84,15 @@ local function buildNodes()
 end
 
 local function nodes()
-  if not nodeCache then nodeCache = buildNodes() end
+  local md = nil
+  pcall(function() md = map.getMap() end)
+  local serial = md and md.buildSerial
+  -- Stock maps normally have no buildSerial and keep their cache for the level.
+  -- EarthNG rebuilds the nearby navgraph as the world streams, so rebuild only when its serial changes.
+  if not nodeCache or serial ~= nodeCacheSerial then
+    nodeCache = buildNodes(md)
+    nodeCacheSerial = serial
+  end
   return nodeCache
 end
 
@@ -423,6 +432,7 @@ end
 -- a new level (or leaving it): nothing carries over except the money, which lives in the phone's own data
 M.onClientEndMission = function()
   nodeCache = nil
+  nodeCacheSerial = nil
   pending = {}
   if ride.phase ~= 'idle' then clearRoute(); ride = { phase = 'idle' } end
   emit({ type = 'reset' })
