@@ -34,6 +34,8 @@ local nodeCache = nil       -- current navgraph snapshot
 local nodeCacheSerial = nil  -- EarthNG changes buildSerial as its streamed road window moves
 local lastRequestAt = -100
 local clock = 0
+local earthNative, earthRouting, earthNavigator, earthGraphCache, earthGraphKey = nil, nil, nil, nil, nil
+local earthModulesTried = false
 local drawFails = 0
 
 local function emit(t)
@@ -259,9 +261,6 @@ end
 -- ------------------------------------------------------------------ EarthNG global routing
 -- EarthNG's live map.getMap() is only the streamed road window. Its regional routing graphs
 -- cover installed packs and are the source for long-distance taxi offers and GPS.
-local earthNative, earthRouting, earthNavigator, earthGraphCache, earthGraphKey = nil, nil, nil, nil, nil
-local earthModulesTried = false
-
 local function earthModules()
   if not earthModulesTried then
     earthModulesTried = true
