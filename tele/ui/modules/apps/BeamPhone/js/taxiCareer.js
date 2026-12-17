@@ -297,7 +297,7 @@
 
   function requestRepairPoints() {
     var s = getState();
-    if (s.status !== 'active' || !s.activeVehicleId) return { ok: false, error: 'no_active_vehicle' };
+    if (s.status !== 'active') return { ok: false, error: 'career_not_started' };
     if (!window.BeamPhone.bridge || !window.BeamPhone.bridge.world) return { ok: false, error: 'bridge_unavailable' };
     window.BeamPhone.bridge.world('repairScan');
     return { ok: true, pending: true };
