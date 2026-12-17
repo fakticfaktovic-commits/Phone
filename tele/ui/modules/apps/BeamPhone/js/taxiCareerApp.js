@@ -23,7 +23,7 @@
     tcNavigation: { ru: 'Навигация', en: 'Navigation' },
     tcMechanic: { ru: 'Механика', en: 'Mechanics' },
     tcComing: { ru: 'Следующий этап', en: 'Next step' },
-    tcComingText: { ru: 'Подключим стартовые деньги, первую машину и реальные выплаты после проверки этого экрана в игре.', en: 'Starting money, the first car and real payouts will be connected after this screen is tested in-game.' },
+    tcComingText: { ru: 'За завершённые водительские поездки Uber начисляются опыт, пробег и репутация. Денежные операции и машины подключим отдельно.', en: 'Completed Uber driver trips now add experience, distance and reputation. Money and vehicle ownership will be integrated separately.' },
     tcStarted: { ru: 'Карьера создана', en: 'Career created' }
   };
 
