@@ -77,12 +77,16 @@
       '<section class="tc-section"><h3>Автосалон</h3>' +
       ((window.BeamPhone.taxiCareerCatalog || []).length ? window.BeamPhone.taxiCareerCatalog.map(function (v) {
         var owned = s.ownedVehicles.some(function (o) { return o.modelId === v.model; });
-        var price = window.BeamPhone.profile.fromUsd(v.price);
-        return '<div class="tc-stat" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0"><div><b>' + esc(v.name) + '</b><small style="display:block;opacity:.65">' + window.BeamPhone.profile.fmt(price) + '</small></div>' +
+        var price = window.BeamPhone.profile.fromUsd(Number(v.priceRub || 0) / 90);
+        return '<div class="tc-stat" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0"><div><b>' + esc(v.name) + '</b><small style="display:block;opacity:.65">' + esc(v.category || 'Автомобили') + ' · ' + window.BeamPhone.profile.fmt(price) + (Number(v.condition) < 30 ? ' · Под восстановление' : '') + '</small></div>' +
           (owned ? '<span>Куплен</span>' : '<button type="button" data-tc-action="buy" data-id="' + Number(v.id) + '">Купить</button>') + '</div>';
       }).join('') : '<p>Загружаем список доступных автомобилей…</p>') +
       '</section>' +
-      '<section class="tc-next"><b>Обслуживание</b><p>Полное восстановление активного автомобиля: ' + window.BeamPhone.profile.fmt(window.BeamPhone.profile.fromUsd(100 / 90)) + '.</p><button type="button" data-tc-action="repair">Отремонтировать активную машину</button><button type="button" data-tc-action="fuel">Заправить автомобиль</button><p>Топливо оплачивается по фактическому объёму через BeamBank.</p></section>';
+      '<section class="tc-next"><b>Обслуживание</b><p>Полное восстановление активного автомобиля: ' + window.BeamPhone.profile.fmt(window.BeamPhone.profile.fromUsd(100 / 90)) + '.</p><button type="button" data-tc-action="repair">Отремонтировать активную машину</button><button type="button" data-tc-action="fuel">Заправить автомобиль</button><p>Топливо оплачивается по фактическому объёму через BeamBank.</p></section>' +
+      '<section class="tc-section tc-debug"><h3>DEBUG / ТЕСТИРОВАНИЕ</h3><p>Тестовые начисления идут на BeamBank в рублёвом эквиваленте.</p>' +
+      '<div class="tc-debug-row"><button type="button" data-tc-action="debug-cash" data-amount="1000">+1 000 ₽</button><button type="button" data-tc-action="debug-cash" data-amount="10000">+10 000 ₽</button><button type="button" data-tc-action="debug-cash" data-amount="1000000">+1 000 000 ₽</button></div>' +
+      '<div class="tc-debug-row"><button type="button" data-tc-action="debug-xp" data-amount="100">+100 XP</button><button type="button" data-tc-action="debug-xp" data-amount="1000">+1 000 XP</button><button type="button" data-tc-action="debug-rep" data-amount="10">+10 репутации</button></div>' +
+      '<div class="tc-debug-row"><button type="button" data-tc-action="debug-trip">Тестовая поездка</button><button type="button" data-tc-action="debug-refresh">Обновить список машин</button><button type="button" data-tc-action="debug-reset">Сбросить прогресс</button></div></section>';
   }
   function render() {
     if (!view) return;
@@ -122,6 +126,19 @@
       } else if (action === 'fuel') {
         if (core.showView) core.showView('bank');
         if (window.BeamPhone.bankX) window.BeamPhone.bankX.openPage('fuel');
+      } else if (action === 'debug-cash') {
+        var cash = career.debugGrantRub(Number(btn.getAttribute('data-amount')));
+        if (!cash.ok) window.BeamPhone.world.notify('bank', 'DEBUG', 'Сначала зарегистрируй BeamBank.');
+      } else if (action === 'debug-xp') {
+        career.debugAddXp(Number(btn.getAttribute('data-amount')));
+      } else if (action === 'debug-rep') {
+        career.debugAddRep(Number(btn.getAttribute('data-amount')));
+      } else if (action === 'debug-trip') {
+        career.debugTrip();
+      } else if (action === 'debug-refresh') {
+        if (window.BeamPhone.bridge && window.BeamPhone.bridge.world) window.BeamPhone.bridge.world('careerCatalog');
+      } else if (action === 'debug-reset') {
+        career.debugResetProgress();
       }
     });
   }
