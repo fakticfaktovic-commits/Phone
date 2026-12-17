@@ -272,6 +272,7 @@
       appIcon('bp-grad-telegram', ICONS.telegram, 'Telegram', 'open-telegram', 'telegram', 'appTelegram') +
       appIcon('bp-grad-uber', (window.BeamPhone.appGlyphs || {}).uber || '', 'Uber', 'open-uber', 'uber', null) +
       appIcon('bp-grad-bank', (window.BeamPhone.appGlyphs || {}).bank || '', 'Банк', 'open-bank', 'bank', 'appBank') +
+      appIcon('bp-grad-career', (window.BeamPhone.appGlyphs || {}).career || '', 'Карьера', 'open-career', 'career', null) +
       appIcon('bp-grad-stream', ICONS.streamNeutral, 'Стриминг', 'open-ymusic', 'ymusic', 'appStream') +
       '      </div>' +
       '      <div class="bp-mini-player" data-bp="mini-player" style="display:none">' + widgetMarkup('mini') + '</div>' +
@@ -1505,7 +1506,7 @@
 
   function wireEventsInner() {
     el('[data-bp="open-music"]').addEventListener('click', function () { openApp('music'); });
-    ['phone', 'notes', 'uber', 'bank'].forEach(function (nm) {
+    ['phone', 'notes', 'uber', 'bank', 'career'].forEach(function (nm) {
       var b = el('[data-bp="open-' + nm + '"]');
       if (b) b.addEventListener('click', function () { openApp(nm); });
     });
@@ -4831,7 +4832,7 @@
     music: 'open-music', calculator: 'open-calculator', clock: 'open-clock', settings: 'open-settings',
     maps: 'open-maps', car: 'open-car', dragy: 'open-dragy', weather: 'open-weather', safari: 'open-safari',
     ymusic: 'open-ymusic', telegram: 'open-telegram',
-    musicx: 'open-music', clockx: 'open-clock', notes: 'open-notes', phone: 'open-phone', uber: 'open-uber', bank: 'open-bank'
+    musicx: 'open-music', clockx: 'open-clock', notes: 'open-notes', phone: 'open-phone', uber: 'open-uber', bank: 'open-bank', career: 'open-career'
   };
   function homeUi(h) { return (h && h.querySelector('[data-bp="home-ui"]')) || h; }
   var FLY_MS = 380;
