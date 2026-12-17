@@ -1295,6 +1295,9 @@
   function crashOnCrash(info) {
     if (!root || !crashEnabled && !(info && info.test)) return;
     if (crash.phase !== 'idle') return;
+    // The emergency overlay must never keep CEF keyboard focus: after an impact,
+    // steering/throttle/brake controls must remain available to the player.
+    if (window.BeamPhone.bridge && window.BeamPhone.bridge.setTyping) window.BeamPhone.bridge.setTyping(false);
     forEachApp('onCrash', info);
     if (!isOpen) setOpen(true);                       // the phone wakes by itself, no F3 needed
     if (window.BeamPhone.hardware) window.BeamPhone.hardware.wake(true);   // ... and so does a switched-off screen
