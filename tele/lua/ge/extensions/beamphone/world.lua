@@ -224,7 +224,9 @@ end
 local CAREER_CATALOG = {
   -- Imported modded vehicles detected in the user's installed BeamNG library.
   -- Prices are RUB. 1,020 RUB is the intentionally wrecked project-car offer.
+  { id = 100, model = 'vaz2107', name = 'ВАЗ-2107 «Проект / под восстановление»', priceRub = 1020, condition = 5, category = 'Дешёвые' },
   { id = 101, model = 'pyatnar', config = 'vehicles/pyatnar/Razbita.pc', name = 'ВАЗ-2115 «Разбитая»', priceRub = 1020, condition = 5, category = 'Дешёвые' },
+  { id = 130, model = 'VAZ2109', name = 'ВАЗ-2109', priceRub = 125000, condition = 72, category = 'Российские' },
   { id = 102, model = 'vestayar', name = 'Lada Vesta', priceRub = 720000, condition = 82, category = 'Российские' },
   { id = 103, model = 'solaaris', name = 'Hyundai Solaris', priceRub = 650000, condition = 80, category = 'Российские' },
   { id = 104, model = 'w211mb', name = 'Mercedes-Benz E-Class W211', priceRub = 390000, condition = 72, category = 'Иномарки' },
@@ -252,7 +254,6 @@ local CAREER_CATALOG = {
   { id = 126, model = 'PGP_tahoe', name = 'Chevrolet Tahoe GMT400', priceRub = 950000, condition = 65, category = 'Внедорожники' },
   { id = 127, model = 'inframtow', name = 'Ram 3500 Flatbed', priceRub = 3200000, condition = 84, category = 'Пикапы' },
   { id = 128, model = 'topkick_tonymodz', name = 'GMC TopKick / Kodiak', priceRub = 2800000, condition = 82, category = 'Грузовые' },
-  { id = 129, model = '2021gmcsierra', name = 'GMC Sierra Work Truck', priceRub = 2450000, condition = 72, category = 'Пикапы' },
   -- Stock vehicles retained only as a fallback if no modded vehicle is installed.
   { id = 1, model = 'covet', name = 'Ibishu Covet', priceRub = 95000, condition = 80, category = 'Штатные' },
   { id = 2, model = 'pessima', name = 'Ibishu Pessima', priceRub = 180000, condition = 82, category = 'Штатные' },
