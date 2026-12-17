@@ -3,7 +3,7 @@
   'use strict';
   window.BeamPhone = window.BeamPhone || {};
 
-  var core = null, view = null, career = null;
+  var core = null, view = null, towView = null, career = null;
 
   var I18N = {
     tcTitle: { ru: 'Карьера таксиста', en: 'Taxi career' },
@@ -60,7 +60,6 @@
     var repairPoints = window.BeamPhone.taxiRepairPoints || [];
     var activeCar = null;
     for (var ac = 0; ac < s.ownedVehicles.length; ac++) if (s.ownedVehicles[ac].id === s.activeVehicleId) activeCar = s.ownedVehicles[ac];
-    var repairHtml = '<section class="tc-section"><h3>Точки ремонта</h3>' + (window.BeamPhone.taxiRepairPointsScanning ? '<p>Сканируем карту…</p>' : (repairPoints.length ? repairPoints.map(function (p) { var towRub = 500 + Math.max(0, Number(p.d) || 0) / 1000 * 35; var base = window.BeamPhone.profile.fromUsd(500 / 90); var damage = window.BeamPhone.taxiDamageSnapshot || {}; var parts = Math.max(0, Number(damage.parts) || 0); var factor = parts > 0 ? Math.min(0.90, 0.20 + parts * 0.06 + Math.min(0.20, Math.max(0, Number(damage.energy) || 0) / 1000000)) : Math.max(0.20, (100 - (Number(activeCar && activeCar.condition) || 50)) / 100); var wear = activeCar ? Math.floor((Number(activeCar.purchasePriceMinor) || 0) * factor * 0.45) : 0; var total = base + wear + window.BeamPhone.profile.fromUsd(towRub / 90); return '<div class="tc-stat"><b>' + esc(p.name || 'Сервисная точка') + '</b><small>' + (Number(p.d) / 1000).toFixed(1) + ' км · эвакуация ' + window.BeamPhone.profile.fmt(window.BeamPhone.profile.fromUsd(towRub / 90)) + ' · всего примерно ' + window.BeamPhone.profile.fmt(total) + (p.fallback ? ' · резервная точка' : '') + '</small><button type="button" data-tc-action="tow-repair" data-id="' + Number(p.id) + '">Эвакуировать сюда</button></div>'; }).join('') : '<p>Нажми «Найти точки ремонта», чтобы просканировать карту.</p>')) + '</section>';
     return '<section class="tc-level-card"><div class="tc-level-top"><div><small data-i18n="tcLevel">Уровень</small><strong>' + s.level + '</strong></div><div class="tc-xp"><span data-i18n="tcXp">Опыт</span><b>' + s.xp + ' XP</b></div></div>' +
       '<div class="tc-progress"><i style="width:' + pct + '%"></i></div><div class="tc-progress-label">' + Math.max(0, xpInto) + ' / ' + need + ' XP</div></section>' +
       '<div class="tc-stats">' +
@@ -75,7 +74,7 @@
       '<section class="tc-section"><h3>Гараж</h3>' +
       (s.repairDebtMinor > 0 ? '<p class="tc-debt">Долг за ремонт: ' + window.BeamPhone.profile.fmt(s.repairDebtMinor) + ' · 30% заработка уходит на погашение.</p>' : '') +
       (s.ownedVehicles.length ? s.ownedVehicles.map(function (v) {
-        return '<div class="tc-stat" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0"><div><b>' + esc(v.name) + '</b><small style="display:block;opacity:.65">' + (s.activeVehicleId === v.id ? 'Активный автомобиль' : 'В автопарке') + '</small></div><button type="button" data-tc-action="spawn" data-id="' + esc(v.id) + '">Вывести</button>' +
+        return '<div class="tc-stat" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0"><div><b>' + esc(v.name) + '</b><small style="display:block;opacity:.65">' + (s.activeVehicleId === v.id ? 'Активный автомобиль' : 'В автопарке') + '</small></div><button type="button" data-tc-action="spawn-nearby" data-id="' + esc(v.id) + '">Рядом</button><button type="button" data-tc-action="spawn-replace" data-id="' + esc(v.id) + '">Заменить текущую</button>' +
           (s.activeVehicleId === v.id ? '' : '<button type="button" data-tc-action="active" data-id="' + esc(v.id) + '">Выбрать</button>') + '</div>';
       }).join('') : '<p>Пока нет собственных автомобилей.</p>') +
       '</section>' +
@@ -89,11 +88,57 @@
         return '<div class="tc-stat" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0"><div><b>' + esc(v.name) + '</b><small style="display:block;opacity:.65">' + esc(v.category || 'Автомобили') + ' · ' + window.BeamPhone.profile.fmt(price) + ' · Ур. ' + requiredLevel + (Number(v.condition) < 30 ? ' · Под восстановление' : '') + '</small></div>' + status + '</div>';
       }).join('') : '<p>Загружаем список доступных автомобилей…</p>') +
       '</section>' +
-      '<section class="tc-next"><b>Обслуживание</b><p>Стоимость ремонта рассчитывается от цены машины и её состояния. Если денег не хватает, разница оформляется в аварийный кредит с возвратом 3× суммы; 30% будущих заработков пойдёт на погашение.</p><button type="button" data-tc-action="repair">Заказать ремонт</button><button type="button" data-tc-action="fuel">Заправить автомобиль</button><p>Топливо оплачивается по фактическому объёму через BeamBank.</p></section>' + repairHtml +
+      '<section class="tc-next"><b>Обслуживание</b><p>Стоимость ремонта рассчитывается от цены машины и её состояния. Если денег не хватает, разница оформляется в аварийный кредит с возвратом 3× суммы; 30% будущих заработков пойдёт на погашение.</p><button type="button" data-tc-action="open-tow">Открыть приложение «Эвакуатор»</button><button type="button" data-tc-action="fuel">Заправить автомобиль</button><p>Топливо оплачивается по фактическому объёму через BeamBank.</p></section>'
       '<section class="tc-section tc-debug"><h3>DEBUG / ТЕСТИРОВАНИЕ</h3><p>Тестовые начисления идут на BeamBank в рублёвом эквиваленте.</p>' +
       '<div class="tc-debug-row"><button type="button" data-tc-action="debug-cash" data-amount="1000">+1 000 ₽</button><button type="button" data-tc-action="debug-cash" data-amount="10000">+10 000 ₽</button><button type="button" data-tc-action="debug-cash" data-amount="1000000">+1 000 000 ₽</button></div>' +
       '<div class="tc-debug-row"><button type="button" data-tc-action="debug-xp" data-amount="100">+100 XP</button><button type="button" data-tc-action="debug-xp" data-amount="1000">+1 000 XP</button><button type="button" data-tc-action="debug-rep" data-amount="10">+10 репутации</button></div>' +
       '<div class="tc-debug-row"><button type="button" data-tc-action="debug-trip">Тестовая поездка</button><button type="button" data-tc-action="debug-refresh">Обновить список машин</button><button type="button" data-tc-action="debug-reset">Сбросить прогресс</button></div></section>';
+  }
+
+  function towHtml() {
+    return '<div class="tc-app tc-tow-app"><header class="tc-header"><div class="tc-kicker">BEAMPHONE • ROADSIDE ASSISTANCE</div><h1>Эвакуатор</h1></header><div class="tc-content" data-tow="content"></div></div>';
+  }
+  function renderTow() {
+    if (!towView || !career) return;
+    var content = towView.querySelector('[data-tow="content"]');
+    if (!content) return;
+    var s = career.get(), active = null;
+    for (var i = 0; i < s.ownedVehicles.length; i++) if (s.ownedVehicles[i].id === s.activeVehicleId) active = s.ownedVehicles[i];
+    var points = window.BeamPhone.taxiRepairPoints || [], scanning = !!window.BeamPhone.taxiRepairPointsScanning;
+    var damage = window.BeamPhone.taxiDamageSnapshot || {};
+    var factor = Math.min(0.90, 0.20 + Math.max(0, Number(damage.parts) || 0) * 0.06 + Math.min(0.20, Math.max(0, Number(damage.energy) || 0) / 1000000));
+    var repairCost = active ? window.BeamPhone.profile.fromUsd(500 / 90) + Math.floor((Number(active.purchasePriceMinor) || 0) * factor * 0.45) : 0;
+    var body = '<section class="tc-section"><h3>Текущий автомобиль</h3><b>' + esc(active ? active.name : 'Автомобиль не выбран') + '</b><p>' + (active ? ('Состояние: ' + Math.round(Number(active.condition) || 0) + '% · повреждённых узлов: ' + (Number(damage.parts) || 0)) : 'Сначала добавь автомобиль в гараж или выбери его.') + '</p><button type="button" data-tow-action="scan">Найти мастерские и точки эвакуации</button></section>';
+    if (s.repairDebtMinor > 0) body += '<section class="tc-section"><b>Долг за ремонт: ' + window.BeamPhone.profile.fmt(s.repairDebtMinor) + '</b><p>30% будущего заработка автоматически направляется на погашение.</p></section>';
+    body += '<section class="tc-section"><h3>Куда эвакуировать</h3>';
+    if (scanning) body += '<p>Ищем сервисные точки на текущей карте…</p>';
+    else if (!points.length) body += '<p>Точки пока не найдены. Нажми поиск ещё раз после загрузки карты.</p>';
+    else body += points.map(function (p) {
+      var towRub = 500 + Math.max(0, Number(p.d) || 0) / 1000 * 35;
+      var towMinor = window.BeamPhone.profile.fromUsd(towRub / 90);
+      var total = repairCost + towMinor;
+      return '<div class="tc-stat"><b>' + esc(p.name || 'Сервисная точка') + '</b><small style="display:block;opacity:.7;margin:6px 0">' + (Number(p.d) / 1000).toFixed(1) + ' км · эвакуация ' + window.BeamPhone.profile.fmt(towMinor) + ' · ремонт и эвакуация примерно ' + window.BeamPhone.profile.fmt(total) + (p.fallback ? ' · запасная точка' : '') + '</small><button type="button" data-tow-action="tow" data-id="' + Number(p.id) + '">Вызвать эвакуатор</button></div>';
+    }).join('');
+    body += '</section><section class="tc-next"><b>Условия ремонта</b><p>После эвакуации автомобиль будет ждать ремонта около 25 секунд. Если средств не хватит, оформится аварийная рассрочка: долг составит тройную сумму недостающих денег.</p></section>';
+    content.innerHTML = body;
+  }
+  function wireTow() {
+    if (!towView) return;
+    towView.addEventListener('click', function (ev) {
+      var btn = ev.target;
+      while (btn && btn !== towView && !btn.getAttribute('data-tow-action')) btn = btn.parentNode;
+      if (!btn || btn === towView) return;
+      var action = btn.getAttribute('data-tow-action');
+      if (action === 'scan') {
+        var res = career.requestRepairPoints();
+        if (!res.ok) window.BeamPhone.world.notify('bank', 'Эвакуатор', 'Сначала выбери автомобиль в гараже.');
+        renderTow();
+      } else if (action === 'tow') {
+        var resTow = career.repairAtPoint(Number(btn.getAttribute('data-id')));
+        if (!resTow.ok) window.BeamPhone.world.notify('bank', 'Эвакуатор', 'Не удалось начать эвакуацию: ' + resTow.error);
+        renderTow();
+      }
+    });
   }
   function render() {
     if (!view) return;
@@ -162,10 +207,10 @@
     wire();
     if (window.BeamPhone.bridge && window.BeamPhone.bridge.world) window.BeamPhone.bridge.world('careerCatalog');
     render();
-    career.onChange(function () { if (core.currentView() === 'career') render(); });
+    career.onChange(function () { if (core.currentView() === 'career') render(); if (core.currentView() === 'tow') renderTow(); });
   }
   (window.BeamPhone.apps = window.BeamPhone.apps || []).push({
     mount: mount,
-    onShow: function (name) { if (name === 'career') { if (window.BeamPhone.bridge && window.BeamPhone.bridge.world) window.BeamPhone.bridge.world('careerCatalog'); render(); } }
+    onShow: function (name) { if (name === 'career') { if (window.BeamPhone.bridge && window.BeamPhone.bridge.world) window.BeamPhone.bridge.world('careerCatalog'); render(); } else if (name === 'tow') { career.requestRepairPoints(); renderTow(); } }
   });
 })();
