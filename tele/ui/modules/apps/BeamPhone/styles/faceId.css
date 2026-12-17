@@ -1,0 +1,29 @@
+/* BeamPhone :: styles/faceId.css -- the Face ID square in the Dynamic Island (see js/faceId.js). */
+.bp-pfid { position: absolute; left: 50%; z-index: 31; display: none; align-items: center; justify-content: center; background: #000; transform-origin: 50% 0; overflow: hidden; pointer-events: none; will-change: transform;
+  transition: transform 0.3s cubic-bezier(0.25, 0.9, 0.3, 1), border-radius 0.3s ease; }
+.bp-pfid.bp-show { display: flex; }
+.bp-pfid svg { width: 74%; height: 74%; overflow: visible; opacity: 0; transform: scale(0.7); will-change: transform, opacity; transition: opacity 0.16s ease 0.05s, transform 0.24s cubic-bezier(0.25, 0.9, 0.3, 1) 0.05s; }
+.bp-pfid.bp-on svg { opacity: 1; transform: none; }
+.bp-pfid .fr path, .bp-pfid .face path { stroke: #fff; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.bp-pfid .ring { stroke: #30d158; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transform-origin: 32px 32px; transform: rotate(-90deg); }
+.bp-pfid .chk { stroke: #30d158; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.bp-pfid .fr { transform-origin: 32px 32px; }
+
+/* 1: the frame and the face are drawn */
+.bp-pfid.s1 .fr path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.3s cubic-bezier(0.3, 0.7, 0.3, 1); }
+.bp-pfid.s1 .face .eye { stroke-dashoffset: 0; transition: stroke-dashoffset 0.2s ease 0.1s; }
+.bp-pfid.s1 .face .nose { stroke-dashoffset: 0; transition: stroke-dashoffset 0.22s ease 0.14s; }
+.bp-pfid.s1 .face .mouth { stroke-dashoffset: 0; transition: stroke-dashoffset 0.26s ease 0.16s; }
+/* 2: the frame closes into a green ring, the face turns green and smiles */
+.bp-pfid.s2 .fr { opacity: 0; transform: scale(0.78); transition: opacity 0.2s ease, transform 0.26s cubic-bezier(0.5, 0, 0.7, 0.4); }
+.bp-pfid.s2 .ring { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 0.3s cubic-bezier(0.3, 0.7, 0.3, 1), opacity 0.1s ease; }
+.bp-pfid.s2 .face path { stroke: #30d158; transition: stroke 0.18s ease, stroke-dashoffset 0.2s ease, opacity 0.18s ease; }
+.bp-pfid.s2 .face .nose { opacity: 0; }
+.bp-pfid.s2 .face .mouth { transform-origin: 32px 41px; animation: bp-pfid-smile 0.26s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes bp-pfid-smile { from { transform: scaleY(0.5); } to { transform: scaleY(1.12); } }
+/* 3: the smile gives way to a check mark */
+.bp-pfid.s3 .face { opacity: 0; transform: scale(0.7); transform-origin: 32px 32px; transition: opacity 0.14s ease, transform 0.2s ease; }
+.bp-pfid.s3 .chk { stroke-dashoffset: 0; transition: stroke-dashoffset 0.22s cubic-bezier(0.3, 0.7, 0.3, 1) 0.06s; }
+/* 4: a small pulse as it lands */
+.bp-pfid.s4 svg { animation: bp-pfid-pulse 0.24s ease-out; }
+@keyframes bp-pfid-pulse { 0% { transform: scale(1); } 45% { transform: scale(1.1); } 100% { transform: scale(1); } }

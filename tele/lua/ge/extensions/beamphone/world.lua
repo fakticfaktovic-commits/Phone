@@ -1,0 +1,494 @@
+-- BeamPhone (c) 2026 ASPEE - https://boosty.to/aspee/donate - All rights reserved.
+-- Do not re-upload, redistribute or reuse without permission. See LICENSE.txt. [BP-ASPEE-A364B58F7647]
+-- BeamPhone :: lua/ge/extensions/beamphone/world.lua  (extension name: beamphone_world)
+--
+-- What the phone needs to know about the WORLD around the car, on any map:
+--   * speed cameras  - placed on the level's own roads (deterministic, so the same map has the same cameras every time);
+--                      a car caught above the limit is reported to the phone, which writes the fine
+--   * vehicle info   - model, price, body and fuel type of the car the player drives (the taxi class comes from it)
+--   * fuel stations / charging stations - found among the level's objects; refuelling writes the new fuel level into the car
+-- Everything goes out through guihooks.trigger('beamPhoneWorld', { type = ... }); everything the UI sends is a number.
+-- Each game call is wrapped in pcall: a call that does not exist in some game version must never break the phone.
+
+local M = {}
+
+local clock = 0
+local lastCarId = nil
+
+local function emit(t) pcall(function() guihooks.trigger('beamPhoneWorld', t) end) end
+local function num(v, d) v = tonumber(v); if v == nil or v ~= v then return d end return v end
+
+local function isWalker(v)
+  local j = nil
+  pcall(function() j = v.jbeam end)
+  if j == nil then pcall(function() j = v:getJBeamFilename() end) end
+  return j == 'unicycle'
+end
+
+local function playerVeh()
+  local ok, v = pcall(function() return be:getPlayerVehicle(0) end)
+  if ok then return v end
+  return nil
+end
+
+-- the car the player is in, or the last car they were in while walking
+local function carVeh()
+  local v = playerVeh()
+  if v and not isWalker(v) then pcall(function() lastCarId = v:getID() end); return v, false end
+  if lastCarId then
+    local ok, cv = pcall(function() return be:getObjectByID(lastCarId) end)
+    if ok and cv then return cv, true end
+  end
+  return nil, true
+end
+
+local function routeRemaining()
+  local ok, v = pcall(function()
+    local p = core_groundMarkers and core_groundMarkers.routePlanner and core_groundMarkers.routePlanner.path
+    if type(p) == 'table' and #p > 1 and type(p[1].distToTarget) == 'number' then return p[1].distToTarget end
+    return nil
+  end)
+  return ok and v or nil
+end
+
+-- ------------------------------------------------------------------ speed cameras
+local cams = nil            -- { list = { {x,y,z,limit,id} }, grid = { ["gx:gy"] = { cam, ... } } }
+local camCool = {}
+local finesOn = true
+local camAcc = 0
+local drawFails = 0
+local camDraw = true
+M.setCamDraw = function(on) camDraw = (num(on, 1) ~= 0) end
+
+local function hashStr(s)
+  local h = 5381
+  s = tostring(s)
+  for i = 1, #s do h = (h * 33 + s:byte(i)) % 2147483647 end
+  return h
+end
+
+local function buildCams()
+  local c = { list = {}, grid = {} }
+  pcall(function()
+    local md = map.getMap()
+    local nodes = md and md.nodes
+    if not nodes then return end
+    local best = {}
+    for id, nd in pairs(nodes) do
+      local r = nd.radius or 0
+      if r >= 3.0 and nd.pos then
+        local key = math.floor(nd.pos.x / 450) .. ':' .. math.floor(nd.pos.y / 450)
+        local h = hashStr(id)
+        local b = best[key]
+        if not b or h < b.h then best[key] = { h = h, id = id, nd = nd } end
+      end
+    end
+    local n = 0
+    for _, b in pairs(best) do
+      if b.h % 100 < 38 and n < 90 then
+        local nd = b.nd
+        local limit = 0
+        if type(nd.speedLimit) == 'number' and nd.speedLimit > 0 then limit = math.floor(nd.speedLimit * 3.6 / 10 + 0.5) * 10 end
+        if limit < 30 then
+          local r = nd.radius or 3
+          limit = (r >= 5) and 90 or ((r >= 3.8) and 70 or 50)
+        end
+        if limit > 110 then limit = 110 end
+        -- the sign stands at the edge of the road (the check itself uses the road's centre line)
+        local sx, sy = nd.pos.x, nd.pos.y
+        pcall(function()
+          for nb in pairs(nd.links or {}) do
+            local o = nodes[nb]
+            if o and o.pos then
+              local dx, dy = o.pos.x - nd.pos.x, o.pos.y - nd.pos.y
+              local l = math.sqrt(dx * dx + dy * dy)
+              if l > 0.01 then
+                dx, dy = dx / l, dy / l
+                local off = math.max(1.0, math.min((nd.radius or 3) - 0.5, 5))
+                sx, sy = nd.pos.x + dy * off, nd.pos.y - dx * off
+              end
+              break
+            end
+          end
+        end)
+        local cam = { x = nd.pos.x, y = nd.pos.y, z = nd.pos.z, sx = sx, sy = sy, limit = limit, id = hashStr(b.id) }
+        n = n + 1
+        c.list[n] = cam
+        local gk = math.floor(cam.x / 100) .. ':' .. math.floor(cam.y / 100)
+        c.grid[gk] = c.grid[gk] or {}
+        table.insert(c.grid[gk], cam)
+      end
+    end
+  end)
+  return c
+end
+
+M.setFines = function(on) finesOn = (num(on, 1) ~= 0) end
+
+local function camStep(me)
+  if not cams then cams = buildCams() end
+  local gx, gy = math.floor(me.x / 100), math.floor(me.y / 100)
+  for ax = gx - 1, gx + 1 do
+    for ay = gy - 1, gy + 1 do
+      local cell = cams.grid[ax .. ':' .. ay]
+      if cell then
+        for _, cam in ipairs(cell) do
+          local dx, dy = cam.x - me.x, cam.y - me.y
+          local d = math.sqrt(dx * dx + dy * dy)
+          if d < 20 and finesOn and (camCool[cam.id] or -1000) < clock - 120 then
+            if me.kmh > cam.limit + 20 then
+              camCool[cam.id] = clock
+              emit({ type = 'fine', kind = 'speed', speed = math.floor(me.kmh + 0.5), limit = cam.limit, x = cam.x, y = cam.y, cam = cam.id })
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
+local function drawCams(me)
+  if not camDraw or not cams or drawFails > 20 or not debugDrawer then return end
+  local ok = pcall(function()
+    local gx, gy = math.floor(me.x / 100), math.floor(me.y / 100)
+    for ax = gx - 2, gx + 2 do
+      for ay = gy - 2, gy + 2 do
+        local cell = cams.grid[ax .. ':' .. ay]
+        if cell then
+          for _, cam in ipairs(cell) do
+            local dx, dy = cam.x - me.x, cam.y - me.y
+            local d = math.sqrt(dx * dx + dy * dy)
+            if d < 80 then
+              local p = vec3(cam.sx, cam.sy, cam.z + 3.2)
+              debugDrawer:drawLine(vec3(cam.sx, cam.sy, cam.z), p, ColorF(0.55, 0.55, 0.58, 0.8))
+              -- a small speed-limit sign on a post: the limit in dark red on white
+              debugDrawer:drawTextAdvanced(p, tostring(cam.limit), ColorF(0.75, 0.05, 0.05, 1), true, false, ColorI(245, 245, 245, 190))
+            end
+          end
+        end
+      end
+    end
+  end)
+  if not ok then drawFails = drawFails + 1 end
+end
+
+-- ------------------------------------------------------------------ vehicle info (for the taxi class and the profile photo)
+local function lc(s) return tostring(s or ''):lower() end
+
+M.vehicleInfo = function()
+  local v = carVeh()
+  if not v then emit({ type = 'veh', ok = false }); return end
+  local out = { type = 'veh', ok = true }
+  local jb, cfgKey = nil, nil
+  pcall(function() jb = v.jbeam end)
+  pcall(function()
+    local pc = v.partConfig
+    if type(pc) == 'string' then cfgKey = pc:match('([^/\\]+)%.pc$') end
+  end)
+  out.model = jb or ''
+  out.config = cfgKey or ''
+  local info
+  pcall(function() info = core_vehicles.getModel(jb) end)
+  if type(info) == 'table' then
+    local mdl = info.model or info
+    local cfg = (info.configs and cfgKey) and info.configs[cfgKey] or nil
+    local function g(k) return (cfg and cfg[k]) or (mdl and mdl[k]) end
+    out.brand = g('Brand') or ''
+    out.name = g('Name') or jb or ''
+    out.value = num(g('Value'), 0)
+    out.body = g('Body Style') or ''
+    out.vtype = g('Type') or ''
+    out.fuel = g('Fuel Type') or ''
+    out.power = num(g('Power'), 0)
+    out.weight = num(g('Weight'), 0)
+    out.preview = (cfg and cfg.preview) or (mdl and mdl.preview) or ''
+    if out.value == 0 and type(info.configs) == 'table' then
+      -- no price for this exact config: use the cheapest of the model
+      local lowest = nil
+      for _, c in pairs(info.configs) do
+        local val = num(c and c.Value, 0)
+        if val > 0 and (not lowest or val < lowest) then lowest = val end
+      end
+      out.value = lowest or 0
+    end
+  else
+    out.name = jb or ''
+    out.unknown = true
+  end
+  emit(out)
+end
+
+-- ------------------------------------------------------------------ stations (gas + charging)
+-- Found among the level's static objects: a pump / charger shape or an object named like one. Every provider is optional.
+local GAS_WORDS = { 'gas_station', 'gasstation', 'gas_pump', 'gaspump', 'fuel_pump', 'fuelpump', 'fuel_station', 'fuelstation', 'petrol', 'gasoline', 'gas_canopy', 'pump_island' }
+local EV_WORDS = { 'charger', 'charging', 'ev_station', 'evstation', 'supercharger', 'evcharg' }
+
+local scan = nil            -- { names, i, gas = {}, ev = {}, done = false }
+local stations = nil        -- { gas = { {id,x,y,z} }, ev = { ... } }
+
+local function hasWord(s, words)
+  for _, w in ipairs(words) do if s:find(w, 1, true) then return true end end
+  return false
+end
+
+local function cluster(points)
+  local out = {}
+  for _, p in ipairs(points) do
+    local joined = false
+    for _, c in ipairs(out) do
+      local dx, dy = c.x - p.x, c.y - p.y
+      if dx * dx + dy * dy < 70 * 70 then
+        c.sx = c.sx + p.x; c.sy = c.sy + p.y; c.sz = c.sz + p.z; c.n = c.n + 1
+        c.x = c.sx / c.n; c.y = c.sy / c.n; c.z = c.sz / c.n
+        joined = true; break
+      end
+    end
+    if not joined then out[#out + 1] = { x = p.x, y = p.y, z = p.z, sx = p.x, sy = p.y, sz = p.z, n = 1 } end
+  end
+  for i, c in ipairs(out) do c.id = i end
+  return out
+end
+
+local function startScan()
+  scan = { names = {}, i = 1, gas = {}, ev = {}, done = false }
+  pcall(function() scan.names = scenetree.findClassObjects('TSStatic') or {} end)
+  -- facilities provider (freeroam levels), best effort
+  pcall(function()
+    if freeroam_facilities and freeroam_facilities.getFacilitiesByType then
+      for _, f in pairs(freeroam_facilities.getFacilitiesByType('gasStation') or {}) do
+        local p = f.pos or f.center
+        if not p and type(f.doors) == 'table' and f.doors[1] then p = f.doors[1].pos or f.doors[1] end
+        if p and p.x then scan.gas[#scan.gas + 1] = { x = p.x, y = p.y, z = p.z or 0 } end
+      end
+    end
+  end)
+end
+
+local function scanStep()
+  if not scan or scan.done then return end
+  local last = math.min(#scan.names, scan.i + 500)
+  while scan.i <= last do
+    local nm = scan.names[scan.i]
+    scan.i = scan.i + 1
+    pcall(function()
+      local o = scenetree.findObject(nm)
+      if not o then return end
+      local shape = ''
+      pcall(function() shape = lc(o.shapeName) end)
+      local name = lc(nm)
+      local str = shape .. ' ' .. name
+      local isGas = hasWord(str, GAS_WORDS)
+      local isEv = (not isGas) and hasWord(str, EV_WORDS)
+      if isGas or isEv then
+        local p = o:getPosition()
+        local rec = { x = p.x, y = p.y, z = p.z }
+        if isGas then scan.gas[#scan.gas + 1] = rec else scan.ev[#scan.ev + 1] = rec end
+      end
+    end)
+  end
+  if scan.i > #scan.names then
+    scan.done = true
+    stations = { gas = cluster(scan.gas), ev = cluster(scan.ev) }
+    emit({ type = 'scanned', gas = #stations.gas, ev = #stations.ev })
+  end
+end
+
+local sel = nil             -- the station the route leads to: { kind, x, y, z }
+local selAcc = 0
+
+local function nearestList(kind)
+  local me = playerVeh()
+  if not me or not stations then return {} end
+  local p = me:getPosition()
+  local list = stations[kind == 2 and 'ev' or 'gas'] or {}
+  local out = {}
+  for _, c in ipairs(list) do
+    local dx, dy = c.x - p.x, c.y - p.y
+    out[#out + 1] = { id = c.id, x = c.x, y = c.y, z = c.z, d = math.sqrt(dx * dx + dy * dy) }
+  end
+  table.sort(out, function(a, b) return a.d < b.d end)
+  return out
+end
+
+-- kind: 1 = fuel, 2 = charging. Answers with the closest few; "at" is true when the car stands at a station.
+M.fuelScan = function(kind)
+  kind = num(kind, 1)
+  if not scan then startScan() end
+  if not scan.done then emit({ type = 'stations', kind = kind, scanning = true, list = {} }); return end
+  local l = nearestList(kind)
+  local top = {}
+  for i = 1, math.min(3, #l) do top[i] = l[i] end
+  emit({ type = 'stations', kind = kind, scanning = false, total = #l, at = (l[1] and l[1].d <= 32) or false, list = top })
+end
+
+M.fuelRoute = function(kind, id)
+  kind = num(kind, 1); id = num(id, -1)
+  local l = nearestList(kind)
+  for _, c in ipairs(l) do
+    if c.id == id then
+      sel = { kind = kind, x = c.x, y = c.y, z = c.z }
+      pcall(function()
+        if core_groundMarkers and core_groundMarkers.setPath then core_groundMarkers.setPath(vec3(c.x, c.y, c.z))
+        elseif core_groundMarkers and core_groundMarkers.setFocus then core_groundMarkers.setFocus(vec3(c.x, c.y, c.z)) end
+      end)
+      emit({ type = 'routed', ok = true })
+      return
+    end
+  end
+  emit({ type = 'routed', ok = false })
+end
+
+M.fuelClear = function()
+  sel = nil
+  pcall(function()
+    if core_groundMarkers and core_groundMarkers.setPath then core_groundMarkers.setPath(nil)
+    elseif core_groundMarkers and core_groundMarkers.setFocus then core_groundMarkers.setFocus(nil) end
+  end)
+end
+
+-- ------------------------------------------------------------------ the car's tank / battery
+-- Asked inside the vehicle (the energy storages live there); the answer comes back to onVehFuel as a JSON string.
+M.fuelInfo = function()
+  local v = playerVeh()
+  if not v or isWalker(v) then emit({ type = 'finfo', ok = false }); return end
+  pcall(function()
+    v:queueLuaCommand([==[
+      local out = { tanks = {}, el = {} }
+      pcall(function()
+        local ev = electrics and electrics.values or {}
+        -- the numbers the car's own fuel gauge uses: the most reliable source of the current level
+        out.el = { fuel = ev.fuel, vol = ev.fuelVolume, cap = ev.fuelCapacity }
+      end)
+      local dbg = {}
+      pcall(function()
+        local st = energyStorage and energyStorage.getStorages and energyStorage.getStorages() or {}
+        for name, s in pairs(st) do
+          local e = { name = tostring(name), kind = tostring(s.energyType or s.type or '?') }
+          -- the physical state: stored energy over capacity; the other fields are only a fallback
+          local raw = nil
+          if s.storedEnergy and s.energyCapacity and s.energyCapacity > 0 then raw = s.storedEnergy / s.energyCapacity end
+          local alt = s.remainingRatio
+          if alt == nil and s.remainingVolume and s.capacity and s.capacity > 0 then alt = s.remainingVolume / s.capacity end
+          e.raw = raw or -1
+          e.alt = alt or -1
+          e.ratio = raw or alt or -1
+          e.cap = tonumber(s.capacity) or -1
+          e.capJ = tonumber(s.energyCapacity) or tonumber(s.maxEnergy) or -1
+          out.tanks[#out.tanks + 1] = e
+          local n = 0
+          local parts = { e.name .. '/' .. e.kind }
+          for k, val in pairs(s) do
+            if type(val) == 'number' and n < 14 then parts[#parts + 1] = tostring(k) .. '=' .. string.format('%.4g', val); n = n + 1 end
+          end
+          dbg[#dbg + 1] = table.concat(parts, ' ')
+        end
+      end)
+      out.dbg = table.concat(dbg, ' | ')
+      obj:queueGameEngineLua('extensions.beamphone_world.onVehFuel(' .. string.format('%q', jsonEncode(out)) .. ')')
+    ]==])
+  end)
+end
+
+M.onVehFuel = function(js)
+  local ok, d = pcall(function() return jsonDecode(js) end)
+  if not ok or type(d) ~= 'table' then emit({ type = 'finfo', ok = false }); return end
+  if d.dbg and d.dbg ~= '' then log('I', 'beamphone', 'fuel storages: ' .. tostring(d.dbg) .. ' | electrics: ' .. tostring(jsonEncode(d.el or {}))) end
+  emit({ type = 'finfo', ok = true, tanks = d.tanks or {}, el = d.el or {} })
+end
+
+-- Fill the storage of the given kind code (1 = gasoline, 2 = diesel, 3 = electric) up to `ratio` (0..1).
+-- Several ways to write the level are tried; the phone reads the level back afterwards and only keeps the money if it changed.
+M.fuelFill = function(kindCode, ratio)
+  kindCode = num(kindCode, 1); ratio = math.max(0, math.min(1, num(ratio, 1)))
+  local v = playerVeh()
+  if not v or isWalker(v) then emit({ type = 'ffill', ok = false }); return end
+  local want = (kindCode == 3) and 'electric' or ((kindCode == 2) and 'diesel' or 'gasoline')
+  pcall(function()
+    v:queueLuaCommand(string.format([==[
+      local done, method = false, ''
+      pcall(function()
+        local st = energyStorage and energyStorage.getStorages and energyStorage.getStorages() or {}
+        for name, s in pairs(st) do
+          local k = tostring(s.energyType or s.type or ''):lower()
+          if k:find(%q, 1, true) then
+            local capJ = tonumber(s.energyCapacity) or tonumber(s.maxEnergy)
+            if capJ and capJ > 0 and not done then
+              if pcall(function() powertrain.setEnergyStorageEnergy(name, %f * capJ) end) then done = true; method = 'powertrain' end
+            end
+            if not done and pcall(function() s:setRemainingRatio(%f) end) then done = true; method = 'ratio' end
+            if not done and s.capacity and pcall(function() s:setRemainingVolume(%f * s.capacity) end) then done = true; method = 'volume' end
+            if not done and capJ and capJ > 0 then
+              s.storedEnergy = %f * capJ
+              done = true; method = 'stored'
+            end
+          end
+        end
+      end)
+      obj:queueGameEngineLua('extensions.beamphone_world.onVehFill(' .. tostring(done) .. ',' .. string.format('%%q', method) .. ')')
+    ]==], want, ratio, ratio, ratio, ratio))
+  end)
+end
+
+M.onVehFill = function(ok, method)
+  log('I', 'beamphone', 'refuel write: ' .. tostring(ok) .. ' via ' .. tostring(method))
+  emit({ type = 'ffill', ok = (ok == true), method = method })
+end
+
+-- ------------------------------------------------------------------ repair
+-- Puts the car back together where it stands (the game's own "restore vehicle"), then reports.
+M.repair = function()
+  local v = playerVeh()
+  if not v or isWalker(v) then emit({ type = 'repaired', ok = false }); return end
+  local ok = false
+  pcall(function() v:queueLuaCommand('obj:requestReset(RESET_PHYSICS)'); ok = true end)
+  pcall(function() v:resetBrokenFlexMesh() end)
+  pcall(function() v:queueLuaCommand('beamstate.reset()') end)
+  emit({ type = 'repaired', ok = ok })
+end
+
+-- ------------------------------------------------------------------ per frame
+M.onUpdate = function(dtReal, dtSim)
+  dtReal = num(dtReal, 0)
+  clock = clock + dtReal
+  scanStep()
+  local v = playerVeh()
+  if not v then return end
+
+  camAcc = camAcc + dtReal
+  if camAcc >= 0.1 then
+    camAcc = 0
+    if not isWalker(v) then
+      local ok, p, vel = pcall(function() return v:getPosition(), v:getVelocity() end)
+      if ok and p then
+        local me = { x = p.x, y = p.y, z = p.z, kmh = vel:length() * 3.6 }
+        pcall(camStep, me)
+      end
+    end
+  end
+  do
+    local ok, p = pcall(function() return v:getPosition() end)
+    if ok and p and cams then pcall(drawCams, { x = p.x, y = p.y }) end
+  end
+
+  if sel then
+    selAcc = selAcc + dtReal
+    if selAcc >= 0.5 then
+      selAcc = 0
+      local ok, p = pcall(function() return v:getPosition() end)
+      if ok and p then
+        local dx, dy = sel.x - p.x, sel.y - p.y
+        local d = math.sqrt(dx * dx + dy * dy)
+        emit({ type = 'ftick', kind = sel.kind, d = d, route = routeRemaining(), at = d <= 32 })
+      end
+    end
+  end
+end
+
+M.onClientEndMission = function()
+  cams = nil; camCool = {}; scan = nil; stations = nil; sel = nil; lastCarId = nil
+  emit({ type = 'reset' })
+end
+
+M.onExtensionLoaded = function() log('I', 'beamphone', 'BeamPhone world extension loaded.') end
+
+return M

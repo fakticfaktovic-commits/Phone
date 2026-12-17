@@ -1,0 +1,80 @@
+/* BeamPhone :: styles/crash.css -- crash alert (like iPhone Crash Detection) and the emergency call screen.
+   Both live inside .bp-screen above the lock screen (z 20/21) and below the status bar and island (25/30). */
+.bp-crash,
+.bp-call {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  color: #fff;
+  user-select: none;
+}
+.bp-crash.bp-show,
+.bp-call.bp-show { display: flex; animation: bp-sos-in 0.32s ease both; }
+@keyframes bp-sos-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- alert ---------- */
+.bp-crash {
+  z-index: 20;
+  padding: 0 8%;
+  background: linear-gradient(180deg, #364b4d 0%, #223234 52%, #1a2627 100%);
+  transition: background 1.2s ease;
+}
+.bp-crash[data-phase="count"] { background: linear-gradient(180deg, #53292c 0%, #331c1e 55%, #251516 100%); }
+.bp-crash-head { margin-top: 24%; text-align: center; }
+.bp-crash-title { font-size: 24px; line-height: 1.16; font-weight: 700; letter-spacing: -0.4px; }
+.bp-crash-sub { margin-top: 12px; font-size: 15px; line-height: 1.35; color: rgba(255, 255, 255, 0.78); }
+.bp-crash-count {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  font-size: 104px; font-weight: 200; letter-spacing: -2px; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.92);
+  opacity: 0; transition: opacity 0.4s ease;
+}
+.bp-crash[data-phase="count"] .bp-crash-count { opacity: 1; }
+.bp-crash-foot { width: 100%; display: flex; flex-direction: column; align-items: center; padding-bottom: 11%; margin-top: auto; }
+.bp-crash[data-phase="count"] .bp-crash-foot { margin-top: 0; }
+
+.bp-sos-track {
+  position: relative; width: 100%; height: 56px; border-radius: 28px; overflow: hidden;
+  background: rgba(124, 130, 133, 0.55);
+}
+.bp-sos-knob {
+  position: absolute; left: 4px; top: 4px; width: 48px; height: 48px; border-radius: 50%; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  background: #ff3b30; color: #fff; font-size: 15px; font-weight: 800; letter-spacing: -0.3px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); cursor: grab; touch-action: none; will-change: transform; z-index: 2;
+}
+.bp-sos-knob:active { cursor: grabbing; }
+.bp-sos-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-left: 36px; font-size: 17px; font-weight: 500; color: rgba(255, 255, 255, 0.95); }
+
+.bp-crash-cancel {
+  margin-top: 28px; width: 58px; height: 58px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: rgba(140, 146, 149, 0.62); display: flex; align-items: center; justify-content: center;
+}
+.bp-crash-cancel svg { width: 26px; height: 26px; }
+.bp-crash-cancel:active { opacity: 0.7; }
+.bp-crash-cancel-label { margin-top: 7px; font-size: 12px; color: rgba(255, 255, 255, 0.8); }
+
+/* ---------- call ---------- */
+.bp-call {
+  z-index: 21;
+  background: linear-gradient(172deg, #6c7075 0%, #4c5056 46%, #3a3e44 100%);
+}
+.bp-call-timer { margin-top: 27%; font-size: 19px; font-weight: 600; color: rgba(255, 255, 255, 0.52); font-variant-numeric: tabular-nums; }
+.bp-call-number { margin-top: 3px; font-size: 38px; font-weight: 700; letter-spacing: -0.5px; }
+.bp-call-grid {
+  position: absolute; left: 7%; right: 7%; bottom: 10.5%;
+  display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 16px; justify-items: center;
+}
+.bp-call-cell { display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 13px; color: rgba(255, 255, 255, 0.95); }
+.bp-call-btn {
+  width: 66px; height: 66px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: #fff;
+  background: rgba(150, 155, 160, 0.42); display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+.bp-call-btn svg { width: 46%; height: 46%; }
+.bp-call-btn:active { transform: scale(0.94); }
+.bp-call-btn[data-on="1"] { background: #fff; color: #3b3f45; }
+.bp-call-end { background: #ff3b30; }
+.bp-call-end svg { width: 50%; height: 50%; }

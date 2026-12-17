@@ -1,0 +1,10 @@
+{
+  "name": "BeamPhone",
+  "author": "ASPEE",
+  "version": "1.4",
+  "description": "Overlay iPhone-style phone with a real local music player. Toggle with F3.",
+  "directive": "beamPhoneApp",
+  "domElement": "<beam-phone-app></beam-phone-app>",
+  "css": { "width": "290px", "height": "628px", "bottom": "16px", "right": "16px" },
+  "preserveAspectRatio": true
+}

@@ -1,0 +1,62 @@
+/* BeamPhone (c) 2026 ASPEE - https://boosty.to/aspee/donate - All rights reserved.
+   Do not re-upload, redistribute or reuse without permission. See LICENSE.txt. [BP-ASPEE-A364B58F7647] */
+/* BeamPhone :: styles/lockClock.css -- the glass clock sprites + status bar bits.
+   The glass itself (refraction, highlights, shading) is painted per numeral on a canvas
+   by js/lockClock.js; CSS only places the fixed-width slots and animates digit changes. */
+
+.bp-lock-time {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  align-self: center;
+  width: 260px;
+  height: 160px;
+  margin-top: 6px;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* Exact 1:1 reference-pixel slots (1 refPx = 1.28 CSS px so on-screen phone widget matches the reference photo 1:1):
+   44.5 refPx (57.0px) for wide digits, 29.5 refPx (37.8px) for '1', 19.5 refPx (25.0px) for ':' */
+.bp-dg {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: 57px;
+  height: 160px;
+}
+.bp-dg[data-v="1"] { width: 37.8px; }
+.bp-dg-colon { width: 25px; }
+.bp-dg-g {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.36s ease;
+}
+.bp-dg-cv { display: block; width: 100%; height: 100%; }   /* soft shadow is painted into the canvas by lockClock.js (a CSS filter here re-rasterised every digit roll) */
+
+/* changing digit: the old one rolls up and away, the new one rolls in from below */
+.bp-dg-g.bp-dg-in  { opacity: 0; transform: translate3d(0, 14%, 0); }
+.bp-dg-g.bp-dg-out { opacity: 0; transform: translate3d(0, -14%, 0); }
+
+/* ================= status bar on the lock screen ================= */
+/* the little duplicate time is replaced by the carrier name while locked */
+.bp-carrier {
+  display: none;
+  margin-left: 3px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: visible;
+  flex-shrink: 0;
+}
+.bp-phone[data-locked="1"] .bp-carrier { display: block; }
+.bp-phone[data-locked="1"] .bp-clock { display: none; }
+/* icons and labels share one weight / brightness / optical size */
+.bp-statusbar { font-weight: 600; }
+.bp-status-icons { gap: 5px; }
+.bp-status-5g { font-size: 12.5px; font-weight: 600; letter-spacing: 0.2px; line-height: 1; }
+.bp-status-icons svg { opacity: 1; }

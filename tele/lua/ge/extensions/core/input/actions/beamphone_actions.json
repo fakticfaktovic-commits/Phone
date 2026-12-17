@@ -1,0 +1,11 @@
+{
+  "beamphone_toggle": {
+    "cat": "menuExtra",
+    "order": 900,
+    "ctx": "tlua",
+    "actionMap": "Normal",
+    "onDown": "extensions.load('beamphone_musicScanner'); extensions.beamphone_musicScanner.toggle()",
+    "title": "BeamPhone: открыть/закрыть телефон",
+    "desc": "Показывает или прячет оверлей BeamPhone с музыкальным плеером"
+  }
+}

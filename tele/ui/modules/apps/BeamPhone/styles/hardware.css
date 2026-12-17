@@ -1,0 +1,59 @@
+/* BeamPhone :: styles/hardware.css -- side buttons, screen-off layer, first-start hint, volume bar. */
+
+/* ---- side buttons: they live in the 3px margins of the scaler, outside the clipped phone body ---- */
+.bp-hw { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; visibility: hidden; transform: scale(0.86) translateY(10px); transform-origin: center;
+  transition: transform 0.22s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.18s ease, visibility 0s linear 0.24s; }
+.bp-root.bp-open .bp-hw { opacity: 1; visibility: visible; transform: none; transition: transform 0.22s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.18s ease, visibility 0s; }
+.bp-hw-btn { position: absolute; display: block; width: 10px; margin: 0; padding: 0; border: 0; background: none; outline: none; cursor: pointer; pointer-events: none; }
+.bp-root.bp-open button.bp-hw-btn { pointer-events: auto; }
+.bp-hw-btn::before { content: ''; position: absolute; top: 0; bottom: 0; width: 3px; transition: transform 0.07s ease-out, filter 0.07s;
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.55); }
+.bp-hw-mute, .bp-hw-up, .bp-hw-down { left: 0; }
+.bp-hw-mute::before, .bp-hw-up::before, .bp-hw-down::before { left: 0; border-radius: 2px 0 0 2px; background: linear-gradient(90deg, #5d5d65, #34343a); }
+.bp-hw-power { right: 0; }
+.bp-hw-power::before { right: 0; border-radius: 0 2px 2px 0; background: linear-gradient(90deg, #34343a, #5d5d65); }
+.bp-hw-mute { top: 17%; height: 3.2%; }
+.bp-hw-up { top: 24%; height: 7%; }
+.bp-hw-down { top: 33%; height: 7%; }
+.bp-hw-power { top: 26%; height: 10%; }
+.bp-hw-up.bp-press::before, .bp-hw-down.bp-press::before { transform: translateX(1.5px); filter: brightness(0.75); }
+.bp-hw-power.bp-press::before { transform: translateX(-1.5px); filter: brightness(0.75); }
+/* the power button glows while the first-start hint points at it */
+.bp-hw-power.bp-hint::before { background: linear-gradient(90deg, #6d6d78, #a9a9b8); animation: bp-hw-glow 1.5s ease-in-out infinite; }
+@keyframes bp-hw-glow { 0%, 100% { box-shadow: 0 0 2px rgba(255, 255, 255, 0.2); } 50% { box-shadow: 0 0 9px 2px rgba(255, 255, 255, 0.75); } }
+
+/* ---- screen off: plain black over everything inside the screen, island and status bar included ---- */
+.bp-layer.bp-layer-off { position: absolute; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center; background: #000;
+  opacity: 0; visibility: hidden; transition: opacity 0.26s ease, visibility 0s linear 0.26s; }
+.bp-phone[data-screen="off"] .bp-layer-off { opacity: 1; visibility: visible; transition: opacity 0.2s ease, visibility 0s; }
+.bp-phone[data-screen="off"] .bp-screen > *:not(.bp-layer-off), .bp-phone[data-screen="off"] .bp-screen > *:not(.bp-layer-off) * { animation-play-state: paused !important; }
+
+.bp-off-hint { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; pointer-events: none; }
+.bp-layer-off.bp-intro .bp-off-hint { display: flex; animation: bp-off-in 0.7s ease 0.25s both; }
+@keyframes bp-off-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.bp-off-text { max-width: 62%; text-align: center; font-size: 15px; line-height: 1.4; font-weight: 500; color: rgba(255, 255, 255, 0.82); letter-spacing: -0.1px; }
+.bp-off-key { display: inline-block; margin: 0 1px; padding: 1px 7px 2px; border-radius: 6px; font-weight: 700; color: #fff; background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 -1.5px 0 rgba(255, 255, 255, 0.18); }
+/* arrow beside the power button (right edge, at the button's height) */
+.bp-off-arrow { position: absolute; right: 5px; top: 30.3%; width: 22px; height: 16px; margin-top: -8px; color: rgba(255, 255, 255, 0.9); animation: bp-off-nudge 1.1s ease-in-out infinite; }
+.bp-off-arrow svg { width: 100%; height: 100%; display: block; }
+@keyframes bp-off-nudge { 0%, 100% { transform: translateX(-5px); opacity: 0.55; } 50% { transform: translateX(2px); opacity: 1; } }
+
+/* ---- volume bar on the left edge, iOS style ---- */
+.bp-layer.bp-layer-vol { position: absolute; inset: 0; z-index: 70; display: block; pointer-events: none; }
+.bp-vol-hud { position: absolute; left: 9px; top: 32%; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: 0; transform: translate(-16px, -50%) scale(0.92);
+  transition: opacity 0.2s ease, transform 0.32s cubic-bezier(0.32, 0.72, 0, 1); }
+.bp-vol-hud.bp-show { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
+.bp-vol-track { position: relative; width: 9px; height: 128px; border-radius: 5px; background: rgba(110, 110, 118, 0.62);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35), inset 0 0 0 0.5px rgba(255, 255, 255, 0.12); transition: width 0.14s ease; }
+.bp-vol-hud.bp-bump .bp-vol-track, .bp-vol-hud.bp-grab .bp-vol-track { width: 13px; }
+.bp-vol-track { cursor: ns-resize; touch-action: none; }
+.bp-vol-track::before { content: ''; position: absolute; left: -10px; right: -14px; top: -10px; bottom: -10px; }
+.bp-vol-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: #fff; border-radius: 5px; transition: height 0.12s ease-out; max-height: 100%; }
+.bp-vol-hud.bp-grab .bp-vol-fill { transition: none; }
+.bp-vol-ico { display: block; width: 17px; height: 17px; color: rgba(255, 255, 255, 0.92); filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5)); }
+.bp-vol-ico svg { width: 100%; height: 100%; display: block; }
+
+/* once the screen is fully black nothing underneath is painted, so no seams can show at the rounded edge */
+.bp-phone[data-dark="1"] .bp-screen > *:not(.bp-layer-off),
+.bp-phone[data-dark="1"] .bp-statusbar,
+.bp-phone[data-dark="1"] .bp-island { visibility: hidden !important; }
