@@ -65,6 +65,7 @@
     BASE + 'js/navMap.js',
     BASE + 'js/userdata.js',
     BASE + 'js/profile.js',
+    BASE + 'js/taxiCareer.js',
     BASE + 'js/world.js',
     BASE + 'js/carPhoto.js',
     BASE + 'js/faceId.js',
