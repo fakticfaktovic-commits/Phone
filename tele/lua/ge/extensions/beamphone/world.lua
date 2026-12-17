@@ -364,26 +364,24 @@ end
 local function startScan()
   scan = { names = {}, i = 1, gas = {}, ev = {}, repair = {}, done = false }
   pcall(function() scan.names = scenetree.findClassObjects('TSStatic') or {} end)
-  -- facilities provider (freeroam levels), best effort
+  -- Current-level facilities are exposed by the extension API as one
+  -- level record (with gasStations / garages arrays), not getFacilitiesByType.
   pcall(function()
-    if freeroam_facilities and freeroam_facilities.getFacilitiesByType then
-      for _, f in pairs(freeroam_facilities.getFacilitiesByType('gasStation') or {}) do
-        local p = f.pos or f.center
-        if not p and type(f.doors) == 'table' and f.doors[1] then p = f.doors[1].pos or f.doors[1] end
-        if p and p.x then scan.gas[#scan.gas + 1] = { x = p.x, y = p.y, z = p.z or 0 } end
-      end
-    end
-  end)
-  -- Garages are the preferred tow/repair destinations. Provider names vary by level, so all lookups are optional.
-  pcall(function()
-    if freeroam_facilities and freeroam_facilities.getFacilitiesByType then
-      for _, kind in ipairs({ 'garage', 'repairShop', 'service' }) do
-        for _, f in pairs(freeroam_facilities.getFacilitiesByType(kind) or {}) do
+    local ff = extensions and extensions.freeroam_facilities
+    local levelId = getCurrentLevelIdentifier and getCurrentLevelIdentifier()
+    local facilities = (ff and ff.getFacilities and levelId) and ff.getFacilities(levelId) or nil
+    if type(facilities) == 'table' then
+      local function addFacility(list, target, label)
+        for _, f in pairs(list or {}) do
           local p = f.pos or f.center or f.position
           if not p and type(f.doors) == 'table' and f.doors[1] then p = f.doors[1].pos or f.doors[1] end
-          if p and p.x then scan.repair[#scan.repair + 1] = { x = p.x, y = p.y, z = p.z or 0, name = tostring(f.name or 'Мастерская') } end
+          if p and p.x and p.y then
+            target[#target + 1] = { x = p.x, y = p.y, z = p.z or 0, name = tostring(f.name or label) }
+          end
         end
       end
+      addFacility(facilities.gasStations, scan.gas, 'АЗС')
+      addFacility(facilities.garages, scan.repair, 'Городской гараж')
     end
   end)
 end
