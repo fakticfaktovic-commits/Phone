@@ -562,6 +562,15 @@
     u.history.unshift({ id: P().uid('r'), ts: now(), fare: fare, tip: tip, bonus: bonus + speedBonus, total: total, dist: Math.round(d.dist || o.trip), min: Math.max(1, Math.round((d.time || 0) / 60)), stars: stars, name: o.name, from: o.from, to: o.to });
     if (u.history.length > 100) u.history.length = 100;
     save();
+    // Feed completed driver trips into Taxi Career; passenger rides are handled separately.
+    var career = window.BeamPhone.taxiCareer;
+    if (career && career.isStarted()) {
+      career.recordTrip({
+        distanceMeters: Math.round(d.dist || o.trip || 0),
+        xp: 25,
+        reputation: stars - 3
+      });
+    }
     W().accrueTax(total);
     var after = levelIdx(u.trips);
     S.summary = { o: o, stars: stars, fare: fare, tip: tip, bonus: bonus, speedBonus: speedBonus, total: total, d: d, sc: sc, note: note, levelUp: after > before ? LEVELS[after] : null };
