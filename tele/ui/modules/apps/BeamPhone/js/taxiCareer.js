@@ -35,6 +35,8 @@
       reputation: 50,
       ownedVehicles: [],
       activeVehicleId: null,
+      starterGrantPending: false,
+      starterGrantIssued: false,
       skills: {
         driving: 0,
         customerService: 0,
@@ -64,6 +66,8 @@
       return isObject(v) && typeof v.id === 'string' && v.id.length > 0;
     }) : [];
     s.activeVehicleId = typeof s.activeVehicleId === 'string' ? s.activeVehicleId : null;
+    s.starterGrantPending = !!s.starterGrantPending;
+    s.starterGrantIssued = !!s.starterGrantIssued;
     if (s.activeVehicleId && !hasVehicle(s, s.activeVehicleId)) s.activeVehicleId = null;
     s.skills = isObject(s.skills) ? s.skills : d.skills;
     ['driving', 'customerService', 'navigation', 'mechanic'].forEach(function (key) {
@@ -114,6 +118,22 @@
     }
     return level;
   }
+  function grantStarterFunds(state) {
+    if (!state || state.status !== 'active' || state.starterGrantIssued) return false;
+    var bank = window.BeamPhone.bank, profile = window.BeamPhone.profile;
+    if (!bank || !bank.isRegistered || !bank.isRegistered() || !bank.creditOnce || !profile || !profile.fromUsd) {
+      state.starterGrantPending = true;
+      save(state);
+      return false;
+    }
+    // RUB 5,000 converted to the phone's configured currency (the profile rate table is RUB/USD based).
+    var amount = profile.fromUsd(5000 / 90);
+    if (!bank.creditOnce(amount, 'career', 'Стартовый капитал карьеры — 5 000 ₽', 'taxiCareerStarter5000RUB')) return false;
+    state.starterGrantPending = false;
+    state.starterGrantIssued = true;
+    save(state);
+    return true;
+  }
   function start(options) {
     var current = rawState();
     if (current && current.status === 'active') return { ok: false, error: 'already_started' };
@@ -126,8 +146,10 @@
     if (options && typeof options.starterVehicleId === 'string' && options.starterVehicleId) {
       s.starterVehicleId = options.starterVehicleId;
     }
+    s.starterGrantPending = true;
     save(s);
-    return { ok: true, state: copy(s) };
+    grantStarterFunds(getState());
+    return { ok: true, state: copy(getState()) };
   }
   function addExperience(amount) {
     var s = getState();
@@ -212,7 +234,7 @@
 
   window.BeamPhone.taxiCareer = {
     schemaVersion: SCHEMA_VERSION,
-    get: function () { return copy(getState()); },
+    get: function () { var s = getState(); if (s.status === 'active' && s.starterGrantPending && !s.starterGrantIssued) grantStarterFunds(s); return copy(getState()); },
     isStarted: function () { return getState().status === 'active'; },
     start: start,
     addExperience: addExperience,
