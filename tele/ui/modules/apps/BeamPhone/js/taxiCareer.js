@@ -235,6 +235,8 @@
     if (!entry || !entry.id || !(Number(entry.priceRub) > 0) || !bank || !bank.isRegistered || !bank.isRegistered()) {
       return { ok: false, error: 'bank_or_vehicle_unavailable' };
     }
+    var requiredLevel = number(entry.unlockLevel, 1, 1, 100);
+    if (s.level < requiredLevel) return { ok: false, error: 'level_locked', requiredLevel: requiredLevel };
     var priceMinor = profile.fromUsd(Number(entry.priceRub || 0) / 90);
     var took = bank.debit(priceMinor, 'career', 'Покупка автомобиля: ' + String(entry.name || entry.model), false);
     if (!took) return { ok: false, error: 'insufficient_funds' };
@@ -244,7 +246,7 @@
       purchasePending = null;
       return { ok: false, error: 'bridge_unavailable' };
     }
-    window.BeamPhone.bridge.world('careerSpawn', purchasePending.catalogId);
+    window.BeamPhone.bridge.world('careerSpawn', purchasePending.catalogId, s.level);
     return { ok: true, pending: true, priceMinor: priceMinor };
   }
 
@@ -273,7 +275,7 @@
     setActiveVehicle(vehicleId);
     for (var j = 0; j < catalog.length; j++) if (catalog[j].model === v.modelId) {
       if (window.BeamPhone.bridge && window.BeamPhone.bridge.world) {
-        window.BeamPhone.bridge.world('careerSpawn', catalog[j].id);
+        window.BeamPhone.bridge.world('careerSpawn', catalog[j].id, s.level);
         return { ok: true, pending: true };
       }
     }
