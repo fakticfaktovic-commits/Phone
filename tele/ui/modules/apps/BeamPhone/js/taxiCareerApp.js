@@ -23,7 +23,7 @@
     tcNavigation: { ru: 'Навигация', en: 'Navigation' },
     tcMechanic: { ru: 'Механика', en: 'Mechanics' },
     tcComing: { ru: 'Следующий этап', en: 'Next step' },
-    tcComingText: { ru: 'За завершённые водительские поездки Uber начисляются опыт, пробег и репутация. Денежные операции и машины подключим отдельно.', en: 'Completed Uber driver trips now add experience, distance and reputation. Money and vehicle ownership will be integrated separately.' },
+    tcComingText: { ru: 'Стартовый капитал 5 000 ₽ начисляется на счёт BeamBank один раз. Выполняй заказы Uber, зарабатывай опыт и собирай автопарк.', en: 'A one-time 5,000 RUB starting grant is deposited to BeamBank. Complete Uber trips, earn XP and build your fleet.' },
     tcStarted: { ru: 'Карьера создана', en: 'Career created' }
   };
 
@@ -45,7 +45,7 @@
       '<p data-i18n="tcStartText">Начни с нуля, выполняй заказы, развивай навыки и постепенно собирай собственный автопарк.</p>' +
       '<button class="tc-primary" data-tc-action="start" data-i18n="tcStart">Начать карьеру</button>' +
       '</section>' +
-      '<div class="tc-footnote">На этом этапе создаётся профиль карьеры. Деньги и автомобиль не выдаются автоматически.</div>';
+      '<div class="tc-footnote">Для получения стартовых 5 000 ₽ сначала открой счёт в BeamBank. Деньги будут начислены при создании карьеры или при следующем открытии приложения.</div>';
   }
   function skillRow(key, value) {
     var n = Math.max(0, Math.min(100, Number(value) || 0));
