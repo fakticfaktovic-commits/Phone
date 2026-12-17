@@ -57,6 +57,10 @@
     while (level < s.level) { xpInto -= level * 100; level++; }
     var need = level * 100;
     var pct = Math.max(0, Math.min(100, need ? xpInto / need * 100 : 0));
+    var repairPoints = window.BeamPhone.taxiRepairPoints || [];
+    var activeCar = null;
+    for (var ac = 0; ac < s.ownedVehicles.length; ac++) if (s.ownedVehicles[ac].id === s.activeVehicleId) activeCar = s.ownedVehicles[ac];
+    var repairHtml = '<section class="tc-section"><h3>Точки ремонта</h3>' + (window.BeamPhone.taxiRepairPointsScanning ? '<p>Сканируем карту…</p>' : (repairPoints.length ? repairPoints.map(function (p) { var towRub = 500 + Math.max(0, Number(p.d) || 0) / 1000 * 35; var base = window.BeamPhone.profile.fromUsd(500 / 90); var wear = activeCar ? Math.floor((Number(activeCar.purchasePriceMinor) || 0) * Math.max(0.20, (100 - (Number(activeCar.condition) || 50)) / 100) * 0.45) : 0; var total = base + wear + window.BeamPhone.profile.fromUsd(towRub / 90); return '<div class="tc-stat"><b>' + esc(p.name || 'Сервисная точка') + '</b><small>' + (Number(p.d) / 1000).toFixed(1) + ' км · эвакуация ' + window.BeamPhone.profile.fmt(window.BeamPhone.profile.fromUsd(towRub / 90)) + ' · всего примерно ' + window.BeamPhone.profile.fmt(total) + (p.fallback ? ' · резервная точка' : '') + '</small><button type="button" data-tc-action="tow-repair" data-id="' + Number(p.id) + '">Эвакуировать сюда</button></div>'; }).join('') : '<p>Нажми «Найти точки ремонта», чтобы просканировать карту.</p>')) + '</section>';
     return '<section class="tc-level-card"><div class="tc-level-top"><div><small data-i18n="tcLevel">Уровень</small><strong>' + s.level + '</strong></div><div class="tc-xp"><span data-i18n="tcXp">Опыт</span><b>' + s.xp + ' XP</b></div></div>' +
       '<div class="tc-progress"><i style="width:' + pct + '%"></i></div><div class="tc-progress-label">' + Math.max(0, xpInto) + ' / ' + need + ' XP</div></section>' +
       '<div class="tc-stats">' +
@@ -85,7 +89,7 @@
         return '<div class="tc-stat" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0"><div><b>' + esc(v.name) + '</b><small style="display:block;opacity:.65">' + esc(v.category || 'Автомобили') + ' · ' + window.BeamPhone.profile.fmt(price) + ' · Ур. ' + requiredLevel + (Number(v.condition) < 30 ? ' · Под восстановление' : '') + '</small></div>' + status + '</div>';
       }).join('') : '<p>Загружаем список доступных автомобилей…</p>') +
       '</section>' +
-      '<section class="tc-next"><b>Обслуживание</b><p>Стоимость ремонта рассчитывается от цены машины и её состояния. Если денег не хватает, разница оформляется в аварийный кредит с возвратом 3× суммы; 30% будущих заработков пойдёт на погашение.</p><button type="button" data-tc-action="repair">Заказать ремонт</button><button type="button" data-tc-action="fuel">Заправить автомобиль</button><p>Топливо оплачивается по фактическому объёму через BeamBank.</p></section>' +
+      '<section class="tc-next"><b>Обслуживание</b><p>Стоимость ремонта рассчитывается от цены машины и её состояния. Если денег не хватает, разница оформляется в аварийный кредит с возвратом 3× суммы; 30% будущих заработков пойдёт на погашение.</p><button type="button" data-tc-action="repair">Заказать ремонт</button><button type="button" data-tc-action="fuel">Заправить автомобиль</button><p>Топливо оплачивается по фактическому объёму через BeamBank.</p></section>' + repairHtml +
       '<section class="tc-section tc-debug"><h3>DEBUG / ТЕСТИРОВАНИЕ</h3><p>Тестовые начисления идут на BeamBank в рублёвом эквиваленте.</p>' +
       '<div class="tc-debug-row"><button type="button" data-tc-action="debug-cash" data-amount="1000">+1 000 ₽</button><button type="button" data-tc-action="debug-cash" data-amount="10000">+10 000 ₽</button><button type="button" data-tc-action="debug-cash" data-amount="1000000">+1 000 000 ₽</button></div>' +
       '<div class="tc-debug-row"><button type="button" data-tc-action="debug-xp" data-amount="100">+100 XP</button><button type="button" data-tc-action="debug-xp" data-amount="1000">+1 000 XP</button><button type="button" data-tc-action="debug-rep" data-amount="10">+10 репутации</button></div>' +
@@ -126,6 +130,9 @@
       } else if (action === 'repair') {
         var repaired = career.repairActiveVehicle();
         if (!repaired.ok) window.BeamPhone.world.notify('bank', 'Ремонт', repaired.error === 'insufficient_funds' ? 'Недостаточно денег на счёте.' : 'Нет активного автомобиля или ремонт уже выполняется.');
+      } else if (action === 'tow-repair') {
+        var tow = career.repairAtPoint(Number(btn.getAttribute('data-id')));
+        if (!tow.ok) window.BeamPhone.world.notify('bank', 'Эвакуация и ремонт', tow.error === 'insufficient_funds' ? 'Не хватает денег и не удалось оформить кредит.' : 'Не удалось начать эвакуацию: ' + tow.error);
       } else if (action === 'fuel') {
         if (core.showView) core.showView('bank');
         if (window.BeamPhone.bankX) window.BeamPhone.bankX.openPage('fuel');
