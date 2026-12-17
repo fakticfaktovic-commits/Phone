@@ -225,6 +225,69 @@
     save(s);
     return { ok: true, state: copy(s) };
   }
+  var purchasePending = null;
+
+  function purchaseVehicle(entry) {
+    var s = getState(), bank = window.BeamPhone.bank, profile = window.BeamPhone.profile;
+    if (s.status !== 'active') return { ok: false, error: 'career_not_started' };
+    if (purchasePending) return { ok: false, error: 'purchase_pending' };
+    if (!entry || !entry.id || !entry.price || !bank || !bank.isRegistered || !bank.isRegistered()) {
+      return { ok: false, error: 'bank_or_vehicle_unavailable' };
+    }
+    var priceMinor = profile.fromUsd(Number(entry.price));
+    var took = bank.debit(priceMinor, 'career', 'Покупка автомобиля: ' + String(entry.name || entry.model), false);
+    if (!took) return { ok: false, error: 'insufficient_funds' };
+    purchasePending = { catalogId: Number(entry.id), paidMinor: took, name: String(entry.name || entry.model || 'Автомобиль'), modelId: String(entry.model || '') };
+    if (!window.BeamPhone.bridge || !window.BeamPhone.bridge.world) {
+      bank.credit(took, 'career', 'Возврат за несостоявшуюся покупку', null);
+      purchasePending = null;
+      return { ok: false, error: 'bridge_unavailable' };
+    }
+    window.BeamPhone.bridge.world('careerSpawn', purchasePending.catalogId);
+    return { ok: true, pending: true, priceMinor: priceMinor };
+  }
+
+  function spawnOwnedVehicle(vehicleId) {
+    var s = getState(), v = null, catalog = window.BeamPhone.taxiCareerCatalog || [];
+    for (var i = 0; i < s.ownedVehicles.length; i++) if (s.ownedVehicles[i].id === vehicleId) v = s.ownedVehicles[i];
+    if (!v) return { ok: false, error: 'vehicle_not_owned' };
+    for (var j = 0; j < catalog.length; j++) if (catalog[j].model === v.modelId) {
+      if (window.BeamPhone.bridge && window.BeamPhone.bridge.world) {
+        window.BeamPhone.bridge.world('careerSpawn', catalog[j].id);
+        return { ok: true, pending: true };
+      }
+    }
+    return { ok: false, error: 'vehicle_unavailable' };
+  }
+
+  function handleWorldEvent(event) {
+    if (!event) return;
+    if (event.type === 'careerCatalog') {
+      window.BeamPhone.taxiCareerCatalog = Array.isArray(event.list) ? event.list : [];
+      notify();
+    }
+    if (event.type !== 'careerSpawn' || !purchasePending) return;
+    var pending = purchasePending;
+    if (Number(event.id) !== pending.catalogId) return;
+    purchasePending = null;
+    var bank = window.BeamPhone.bank;
+    if (!event.ok) {
+      if (bank && bank.credit) bank.credit(pending.paidMinor, 'career', 'Возврат за несостоявшуюся покупку', null);
+      notify();
+      return;
+    }
+    var added = addOwnedVehicle({
+      id: window.BeamPhone.profile.uid('car'),
+      modelId: pending.modelId,
+      name: pending.name,
+      purchasePriceMinor: pending.paidMinor,
+      condition: 100,
+      fuel: 100
+    });
+    if (!added.ok && bank && bank.credit) bank.credit(pending.paidMinor, 'career', 'Возврат за несостоявшуюся покупку', null);
+    notify();
+  }
+
   function reset() {
     if (!ud()) return;
     ud().set(KEY, undefined);
@@ -240,12 +303,16 @@
     addExperience: addExperience,
     addReputation: addReputation,
     addOwnedVehicle: addOwnedVehicle,
+    purchaseVehicle: purchaseVehicle,
+    spawnOwnedVehicle: spawnOwnedVehicle,
     setActiveVehicle: setActiveVehicle,
     removeOwnedVehicle: removeOwnedVehicle,
     recordTrip: recordTrip,
     reset: reset,
     onChange: function (fn) { if (typeof fn === 'function') listeners.push(fn); }
   };
+
+  if (window.BeamPhone.world && window.BeamPhone.world.subscribe) window.BeamPhone.world.subscribe(handleWorldEvent);
 
   if (window.BeamPhone.profile && window.BeamPhone.profile.onReset) {
     window.BeamPhone.profile.onReset(reset);
