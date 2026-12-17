@@ -37,6 +37,8 @@
       activeVehicleId: null,
       starterGrantPending: false,
       starterGrantIssued: false,
+      repairDebtMinor: 0,
+      repairLoanPrincipalMinor: 0,
       skills: {
         driving: 0,
         customerService: 0,
@@ -69,6 +71,8 @@
     s.activeVehicleId = typeof s.activeVehicleId === 'string' ? s.activeVehicleId : null;
     s.starterGrantPending = legacyGrantState && s.status === 'active' ? true : !!s.starterGrantPending;
     s.starterGrantIssued = !!s.starterGrantIssued;
+    s.repairDebtMinor = number(s.repairDebtMinor, 0, 0, 2147483647);
+    s.repairLoanPrincipalMinor = number(s.repairLoanPrincipalMinor, 0, 0, 2147483647);
     if (s.activeVehicleId && !hasVehicle(s, s.activeVehicleId)) s.activeVehicleId = null;
     s.skills = isObject(s.skills) ? s.skills : d.skills;
     ['driving', 'customerService', 'navigation', 'mechanic'].forEach(function (key) {
@@ -216,7 +220,13 @@
     result = isObject(result) ? result : {};
     s.stats.completedTrips++;
     s.stats.distanceMeters += number(result.distanceMeters, 0, 0, 100000000);
-    s.stats.grossEarningsMinor += number(result.earningsMinor, 0, 0, 2147483647);
+    var tripEarnings = number(result.earningsMinor, 0, 0, 2147483647);
+    s.stats.grossEarningsMinor += tripEarnings;
+    if (s.repairDebtMinor > 0 && tripEarnings > 0 && window.BeamPhone.bank && window.BeamPhone.bank.debit) {
+      var installment = Math.min(s.repairDebtMinor, Math.floor(tripEarnings * 0.30));
+      var paidInstallment = installment > 0 ? window.BeamPhone.bank.debit(installment, 'career_loan', 'Погашение дорогой рассрочки за ремонт', false) : 0;
+      if (paidInstallment > 0) s.repairDebtMinor = Math.max(0, s.repairDebtMinor - paidInstallment);
+    }
     s.xp += number(result.xp, 25, 0, 100000);
     s.level = levelForXp(s.xp);
     if (result.reputation !== undefined) {
@@ -250,32 +260,64 @@
     return { ok: true, pending: true, priceMinor: priceMinor };
   }
 
-  function repairActiveVehicle() {
-    var s = getState(), bank = window.BeamPhone.bank, profile = window.BeamPhone.profile;
-    if (s.status !== 'active' || !s.activeVehicleId) return { ok: false, error: 'no_active_vehicle' };
-    if (repairPending) return { ok: false, error: 'repair_pending' };
-    if (!bank || !bank.isRegistered || !bank.isRegistered()) return { ok: false, error: 'bank_unavailable' };
-    var price = profile.fromUsd(100 / 90);
-    var took = bank.debit(price, 'career', 'Ремонт автомобиля', false);
-    if (!took) return { ok: false, error: 'insufficient_funds' };
-    repairPending = { vehicleId: s.activeVehicleId, paidMinor: took };
-    if (!window.BeamPhone.bridge || !window.BeamPhone.bridge.world) {
-      bank.credit(took, 'career', 'Возврат за несостоявшийся ремонт');
-      repairPending = null;
-      return { ok: false, error: 'bridge_unavailable' };
-    }
-    window.BeamPhone.bridge.world('repair');
-    return { ok: true, pending: true };
+  function repairCostFor(vehicle, profile) {
+    var base = profile.fromUsd(500 / 90);
+    var paid = Math.max(0, Number(vehicle && vehicle.purchasePriceMinor) || 0);
+    var condition = Math.max(0, Math.min(100, Number(vehicle && vehicle.condition) || 50));
+    var damageFactor = Math.max(0.20, (100 - condition) / 100);
+    return Math.max(base, Math.floor(paid * damageFactor * 0.45) + base);
   }
 
-  function spawnOwnedVehicle(vehicleId) {
+  function chargeRepair(costMinor, title) {
+    var bank = window.BeamPhone.bank;
+    if (!bank || !bank.isRegistered || !bank.isRegistered()) return { ok: false, error: 'bank_unavailable' };
+    costMinor = Math.max(1, Math.floor(Number(costMinor) || 0));
+    var balance = bank.balance ? Math.max(0, Number(bank.balance()) || 0) : 0;
+    var shortfall = Math.max(0, costMinor - balance);
+    var loanAdded = 0;
+    if (shortfall > 0) {
+      if (!bank.credit(shortfall, 'career_emergency_loan', 'Аварийный кредит на ремонт')) return { ok: false, error: 'loan_failed' };
+      loanAdded = shortfall;
+    }
+    var paid = bank.debit(costMinor, 'career_repair', title || 'Ремонт автомобиля', false);
+    if (!paid) {
+      if (loanAdded > 0) bank.debit(loanAdded, 'career_loan_rollback', 'Отмена неудачного кредита', false);
+      return { ok: false, error: 'payment_failed' };
+    }
+    var s = getState();
+    if (loanAdded > 0) {
+      s.repairLoanPrincipalMinor = Math.min(2147483647, s.repairLoanPrincipalMinor + loanAdded);
+      s.repairDebtMinor = Math.min(2147483647, s.repairDebtMinor + loanAdded * 3);
+      save(s);
+    }
+    return { ok: true, paidMinor: paid, loanPrincipalMinor: loanAdded, debtMinor: loanAdded * 3 };
+  }
+
+  function repairActiveVehicle() {
+    var s = getState(), profile = window.BeamPhone.profile, vehicle = null;
+    if (s.status !== 'active' || !s.activeVehicleId) return { ok: false, error: 'no_active_vehicle' };
+    if (repairPending) return { ok: false, error: 'repair_pending' };
+    for (var i = 0; i < s.ownedVehicles.length; i++) if (s.ownedVehicles[i].id === s.activeVehicleId) vehicle = s.ownedVehicles[i];
+    var cost = repairCostFor(vehicle, profile);
+    var charge = chargeRepair(cost, 'Ремонт автомобиля в мастерской');
+    if (!charge.ok) return charge;
+    repairPending = { vehicleId: s.activeVehicleId, paidMinor: charge.paidMinor, loanPrincipalMinor: charge.loanPrincipalMinor };
+    if (!window.BeamPhone.bridge || !window.BeamPhone.bridge.world) {
+      repairPending = null;
+      return { ok: false, error: 'bridge_unavailable', charged: true };
+    }
+    window.BeamPhone.bridge.world('repair');
+    return { ok: true, pending: true, costMinor: cost, loanPrincipalMinor: charge.loanPrincipalMinor };
+  }
+
+  function spawnOwnedVehicle(vehicleId, mode) {
     var s = getState(), v = null, catalog = window.BeamPhone.taxiCareerCatalog || [];
     for (var i = 0; i < s.ownedVehicles.length; i++) if (s.ownedVehicles[i].id === vehicleId) v = s.ownedVehicles[i];
     if (!v) return { ok: false, error: 'vehicle_not_owned' };
     setActiveVehicle(vehicleId);
     for (var j = 0; j < catalog.length; j++) if (catalog[j].model === v.modelId) {
       if (window.BeamPhone.bridge && window.BeamPhone.bridge.world) {
-        window.BeamPhone.bridge.world('careerSpawn', catalog[j].id, Math.max(s.level, Number(catalog[j].unlockLevel) || 1));
+        window.BeamPhone.bridge.world('careerSpawn', catalog[j].id, Math.max(s.level, Number(catalog[j].unlockLevel) || 1), mode === 'nearby' ? 1 : 0);
         return { ok: true, pending: true };
       }
     }
@@ -287,6 +329,17 @@
     if (event.type === 'careerCatalog') {
       window.BeamPhone.taxiCareerCatalog = Array.isArray(event.list) ? event.list : [];
       notify();
+    }
+    if (event.type === 'careerExternalReset') {
+      var resetState = getState(), resetVehicle = null;
+      if (resetState.status === 'active' && resetState.activeVehicleId) {
+        for (var ex = 0; ex < resetState.ownedVehicles.length; ex++) if (resetState.ownedVehicles[ex].id === resetState.activeVehicleId) resetVehicle = resetState.ownedVehicles[ex];
+        var resetCost = repairCostFor(resetVehicle, window.BeamPhone.profile);
+        var resetCharge = chargeRepair(resetCost, 'Оплата восстановления через игровую клавишу');
+        if (resetCharge.ok) window.BeamPhone.world.notify('bank', 'Восстановление автомобиля', 'Списано за ремонт: ' + window.BeamPhone.profile.fmt(resetCost) + (resetCharge.loanPrincipalMinor ? '. Оформлена дорогая рассрочка.' : '.'));
+        else window.BeamPhone.world.notify('bank', 'Восстановление автомобиля', 'Не удалось списать оплату за восстановление: ' + resetCharge.error);
+      }
+      return;
     }
     if (event.type === 'repaired' && repairPending) {
       var repair = repairPending; repairPending = null;
@@ -364,6 +417,7 @@
     addOwnedVehicle: addOwnedVehicle,
     purchaseVehicle: purchaseVehicle,
     repairActiveVehicle: repairActiveVehicle,
+    repairDebt: function () { return getState().repairDebtMinor; },
     debugGrantRub: debugGrantRub,
     debugAddXp: debugAddXp,
     debugAddRep: debugAddRep,
