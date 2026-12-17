@@ -14,6 +14,7 @@ local M = {}
 
 local clock = 0
 local lastCarId = nil
+local ignoreResetUntil = 0
 
 local function emit(t) pcall(function() guihooks.trigger('beamPhoneWorld', t) end) end
 local function num(v, d) v = tonumber(v); if v == nil or v ~= v then return d end return v end
@@ -286,7 +287,7 @@ M.careerCatalog = function()
   emit({ type = 'careerCatalog', list = list })
 end
 
-M.careerSpawn = function(id, playerLevel)
+M.careerSpawn = function(id, playerLevel, spawnMode)
   local item = careerEntry(id)
   if not item then emit({ type = 'careerSpawn', ok = false, id = num(id, -1), reason = 'unavailable' }); return end
   playerLevel = num(playerLevel, 1)
@@ -306,14 +307,15 @@ M.careerSpawn = function(id, playerLevel)
     emit({ type = 'careerSpawn', ok = false, id = item.id, reason = 'no_vehicle_object' })
     return
   end
-  local entered = pcall(function() be:enterVehicle(0, veh) end)
+  local entered = true
+  if num(spawnMode, 0) ~= 1 then entered = pcall(function() be:enterVehicle(0, veh) end) end
   if not entered then
     emit({ type = 'careerSpawn', ok = false, id = item.id, reason = 'enter_failed' })
     return
   end
   local vid = nil
   pcall(function() vid = veh:getID(); lastCarId = vid end)
-  emit({ type = 'careerSpawn', ok = true, id = item.id, model = item.model, vehicleId = vid })
+  emit({ type = 'careerSpawn', ok = true, id = item.id, model = item.model, vehicleId = vid, spawnMode = num(spawnMode, 0) })
 end
 
 -- ------------------------------------------------------------------ stations (gas + charging)
@@ -538,10 +540,22 @@ M.repair = function()
   local v = playerVeh()
   if not v or isWalker(v) then emit({ type = 'repaired', ok = false }); return end
   local ok = false
+  ignoreResetUntil = clock + 4
   pcall(function() v:queueLuaCommand('obj:requestReset(RESET_PHYSICS)'); ok = true end)
   pcall(function() v:resetBrokenFlexMesh() end)
   pcall(function() v:queueLuaCommand('beamstate.reset()') end)
   emit({ type = 'repaired', ok = ok })
+end
+
+-- Observe the standard vehicle reset/recover action. This post-reset hook bills it; it cannot cancel it.
+M.onVehicleResetted = function(vehicleId)
+  if clock < ignoreResetUntil then return end
+  local v = playerVeh()
+  if not v then return end
+  local currentId = nil; pcall(function() currentId = v:getID() end)
+  if currentId and tonumber(vehicleId) == tonumber(currentId) then
+    emit({ type = 'careerExternalReset', vehicleId = currentId })
+  end
 end
 
 -- ------------------------------------------------------------------ per frame
