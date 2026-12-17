@@ -456,7 +456,8 @@ M.repairScan = function()
   for i = 1, math.min(5, #list) do
     top[i] = { id = list[i].id, x = list[i].x, y = list[i].y, z = list[i].z, d = list[i].d, name = list[i].name or ('Мастерская #' .. tostring(list[i].id)), fallback = (#stations.repair == #stations.gas and #scan.repair == 0) }
   end
-  emit({ type = 'repairPoints', scanning = false, list = top, damageParts = damageCache.parts, damageEnergy = damageCache.energy })
+  local current = playerVeh(); local currentId = nil; if current then pcall(function() currentId = current:getID() end) end
+  emit({ type = 'repairPoints', scanning = false, list = top, damageParts = (damageCache.vehicleId == currentId and damageCache.parts or 0), damageEnergy = (damageCache.vehicleId == currentId and damageCache.energy or 0) })
 end
 
 M.towRepair = function(pointId, waitSeconds)
@@ -619,7 +620,7 @@ M.onVehicleResetted = function(vehicleId)
   if not v then return end
   local currentId = nil; pcall(function() currentId = v:getID() end)
   if currentId and tonumber(vehicleId) == tonumber(currentId) then
-    emit({ type = 'careerExternalReset', vehicleId = currentId, damageParts = damageCache.parts, damageEnergy = damageCache.energy })
+    emit({ type = 'careerExternalReset', vehicleId = currentId, damageParts = (damageCache.vehicleId == currentId and damageCache.parts or 0), damageEnergy = (damageCache.vehicleId == currentId and damageCache.energy or 0) })
   end
 end
 
@@ -649,7 +650,9 @@ M.onUpdate = function(dtReal, dtSim)
     damagePoll = damagePoll + dtReal
     if damagePoll >= 0.75 then
       damagePoll = 0
-      local cmd = "local n=0; local ok,d=pcall(function() return beamstate.getPartDamageData() end); if ok and type(d)=='table' then for _ in pairs(d) do n=n+1 end end; local e=tonumber(beamstate.damage) or 0; obj:queueGameEngineLua(string.format('extensions.beamphone_world.onDamageSummary(%d,%d,%.3f)', obj:getID(),n,e))"
+      local vid = nil; pcall(function() vid = v:getID() end)
+      if damageCache.vehicleId ~= vid then damageCache = { vehicleId = vid, parts = 0, energy = 0 } end
+      local cmd = "local n=0; local ok,d=pcall(function() return beamstate.getPartDamageData() end); if ok and type(d)=='table' then for _ in pairs(d) do n=n+1 end end; local e=0; pcall(function() e=tonumber(beamstate.damage) or 0 end); obj:queueGameEngineLua(string.format('extensions.beamphone_world.onDamageSummary(%d,%d,%.3f)', obj:getID(),n,e))"
       pcall(function() v:queueLuaCommand(cmd) end)
     end
   end
