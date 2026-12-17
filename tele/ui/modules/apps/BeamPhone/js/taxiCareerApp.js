@@ -82,7 +82,7 @@
           (owned ? '<span>Куплен</span>' : '<button type="button" data-tc-action="buy" data-id="' + Number(v.id) + '">Купить</button>') + '</div>';
       }).join('') : '<p>Загружаем список доступных автомобилей…</p>') +
       '</section>' +
-      '<section class="tc-next"><b>Обслуживание</b><p>Заправка и ремонт доступны через действующие сервисы BeamPhone. Состояние и стоимость обслуживания собственного автопарка будут подключены после проверки реальных операций в игре.</p></section>';
+      '<section class="tc-next"><b>Обслуживание</b><p>Полное восстановление активного автомобиля: ' + window.BeamPhone.profile.fmt(window.BeamPhone.profile.fromUsd(20)) + '.</p><button type="button" data-tc-action="repair">Отремонтировать активную машину</button><p>Заправка выполняется через сервис топлива BeamPhone.</p></section>';
   }
   function render() {
     if (!view) return;
@@ -116,6 +116,9 @@
       } else if (action === 'active') {
         career.setActiveVehicle(btn.getAttribute('data-id'));
         render();
+      } else if (action === 'repair') {
+        var repaired = career.repairActiveVehicle();
+        if (!repaired.ok) window.BeamPhone.world.notify('bank', 'Ремонт', repaired.error === 'insufficient_funds' ? 'Недостаточно денег на счёте.' : 'Нет активного автомобиля или ремонт уже выполняется.');
       }
     });
   }
