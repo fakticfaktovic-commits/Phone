@@ -298,14 +298,11 @@
     if (s.status !== 'active' || !s.activeVehicleId) return { ok: false, error: 'no_active_vehicle' };
     if (repairPending) return { ok: false, error: 'repair_pending' };
     for (var i = 0; i < s.ownedVehicles.length; i++) if (s.ownedVehicles[i].id === s.activeVehicleId) vehicle = s.ownedVehicles[i];
+    if (!window.BeamPhone.bridge || !window.BeamPhone.bridge.world) return { ok: false, error: 'bridge_unavailable' };
     var cost = repairCostFor(vehicle, profile);
     var charge = chargeRepair(cost, 'Ремонт автомобиля в мастерской');
     if (!charge.ok) return charge;
     repairPending = { vehicleId: s.activeVehicleId, paidMinor: charge.paidMinor, loanPrincipalMinor: charge.loanPrincipalMinor };
-    if (!window.BeamPhone.bridge || !window.BeamPhone.bridge.world) {
-      repairPending = null;
-      return { ok: false, error: 'bridge_unavailable', charged: true };
-    }
     window.BeamPhone.bridge.world('repair');
     return { ok: true, pending: true, costMinor: cost, loanPrincipalMinor: charge.loanPrincipalMinor };
   }
@@ -352,6 +349,15 @@
         save(repairedState);
       } else if (bankForRepair && bankForRepair.credit) {
         bankForRepair.credit(repair.paidMinor, 'career', 'Возврат за несостоявшийся ремонт');
+        if (repair.loanPrincipalMinor > 0 && bankForRepair.debit) {
+          var reversedLoan = bankForRepair.debit(repair.loanPrincipalMinor, 'career_loan_rollback', 'Отмена кредита за несостоявшийся ремонт', false);
+          if (reversedLoan > 0) {
+            var rollbackState = getState();
+            rollbackState.repairLoanPrincipalMinor = Math.max(0, rollbackState.repairLoanPrincipalMinor - reversedLoan);
+            rollbackState.repairDebtMinor = Math.max(0, rollbackState.repairDebtMinor - reversedLoan * 3);
+            save(rollbackState);
+          }
+        }
       }
       notify();
       return;
