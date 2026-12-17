@@ -10,6 +10,7 @@
   var KEY = 'taxiCareer';
   var SCHEMA_VERSION = 1;
   var listeners = [];
+  var spawnPending = null;
 
   function ud() { return window.BeamPhone.userData; }
   function now() { return Date.now(); }
@@ -341,9 +342,10 @@
     var s = getState(), v = null, catalog = window.BeamPhone.taxiCareerCatalog || [];
     for (var i = 0; i < s.ownedVehicles.length; i++) if (s.ownedVehicles[i].id === vehicleId) v = s.ownedVehicles[i];
     if (!v) return { ok: false, error: 'vehicle_not_owned' };
-    setActiveVehicle(vehicleId);
+    if (spawnPending) return { ok: false, error: 'spawn_pending' };
     for (var j = 0; j < catalog.length; j++) if (catalog[j].model === v.modelId) {
       if (window.BeamPhone.bridge && window.BeamPhone.bridge.world) {
+        spawnPending = { vehicleId: vehicleId, catalogId: catalog[j].id, mode: mode || 'replace' };
         window.BeamPhone.bridge.world('careerSpawn', catalog[j].id, Math.max(s.level, Number(catalog[j].unlockLevel) || 1), mode === 'nearby' ? 1 : 0);
         return { ok: true, pending: true };
       }
@@ -419,7 +421,19 @@
       notify();
       return;
     }
-    if (event.type !== 'careerSpawn' || !purchasePending) return;
+    if (event.type !== 'careerSpawn') return;
+    if (spawnPending && Number(event.id) === spawnPending.catalogId) {
+      var spawned = spawnPending; spawnPending = null;
+      if (event.ok) {
+        setActiveVehicle(spawned.vehicleId);
+        window.BeamPhone.world.notify('bank', 'Гараж', spawned.mode === 'nearby' ? 'Автомобиль появился рядом.' : 'Текущий автомобиль заменён.');
+      } else {
+        window.BeamPhone.world.notify('bank', 'Гараж', 'Не удалось вывести автомобиль: ' + (event.reason || 'ошибка спавна'));
+      }
+      notify();
+      return;
+    }
+    if (!purchasePending) return;
     var pending = purchasePending;
     if (Number(event.id) !== pending.catalogId) return;
     purchasePending = null;
