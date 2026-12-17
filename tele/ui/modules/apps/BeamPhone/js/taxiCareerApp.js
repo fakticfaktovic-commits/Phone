@@ -156,7 +156,7 @@
       while (btn && btn !== view && !btn.getAttribute('data-tc-action')) btn = btn.parentNode;
       if (!btn || btn === view) return;
       var action = btn.getAttribute('data-tc-action');
-      if (action === 'open-tow') {\n        if (core.openApp) core.openApp('tow');\n      } else if (action === 'open-tow') {
+      if (action === 'open-tow') {
         if (core.openApp) core.openApp('tow');
       } else if (action === 'start') {
         var result = career.start({});
