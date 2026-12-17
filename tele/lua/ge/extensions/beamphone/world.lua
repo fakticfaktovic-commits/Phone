@@ -431,7 +431,7 @@ local function nearestList(kind)
   local out = {}
   for _, c in ipairs(list) do
     local dx, dy = c.x - p.x, c.y - p.y
-    out[#out + 1] = { id = c.id, x = c.x, y = c.y, z = c.z, d = math.sqrt(dx * dx + dy * dy) }
+    out[#out + 1] = { id = c.id, x = c.x, y = c.y, z = c.z, name = c.name, d = math.sqrt(dx * dx + dy * dy) }
   end
   table.sort(out, function(a, b) return a.d < b.d end)
   return out
@@ -632,7 +632,7 @@ M.onUpdate = function(dtReal, dtSim)
     repairJob.remaining = repairJob.remaining - math.max(0, dtReal)
     if repairJob.remaining <= 0 then
       local target = playerVeh()
-      if repairJob.vehicleId then pcall(function() target = be:getObjectByID(repairJob.vehicleId) end)
+      if repairJob.vehicleId then pcall(function() target = be:getObjectByID(repairJob.vehicleId) end) end
       repairJob = nil
       if target then
         ignoreResetUntil = clock + 4
