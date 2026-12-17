@@ -82,7 +82,7 @@
           (owned ? '<span>Куплен</span>' : '<button type="button" data-tc-action="buy" data-id="' + Number(v.id) + '">Купить</button>') + '</div>';
       }).join('') : '<p>Загружаем список доступных автомобилей…</p>') +
       '</section>' +
-      '<section class="tc-next"><b>Обслуживание</b><p>Полное восстановление активного автомобиля: ' + window.BeamPhone.profile.fmt(window.BeamPhone.profile.fromUsd(20)) + '.</p><button type="button" data-tc-action="repair">Отремонтировать активную машину</button><p>Заправка выполняется через сервис топлива BeamPhone.</p></section>';
+      '<section class="tc-next"><b>Обслуживание</b><p>Полное восстановление активного автомобиля: ' + window.BeamPhone.profile.fmt(window.BeamPhone.profile.fromUsd(20)) + '.</p><button type="button" data-tc-action="repair">Отремонтировать активную машину</button><button type="button" data-tc-action="fuel">Заправить автомобиль</button><p>Топливо оплачивается по фактическому объёму через BeamBank.</p></section>';
   }
   function render() {
     if (!view) return;
@@ -119,6 +119,9 @@
       } else if (action === 'repair') {
         var repaired = career.repairActiveVehicle();
         if (!repaired.ok) window.BeamPhone.world.notify('bank', 'Ремонт', repaired.error === 'insufficient_funds' ? 'Недостаточно денег на счёте.' : 'Нет активного автомобиля или ремонт уже выполняется.');
+      } else if (action === 'fuel') {
+        if (core.showView) core.showView('bank');
+        if (window.BeamPhone.bankX) window.BeamPhone.bankX.openPage('fuel');
       }
     });
   }
@@ -136,6 +139,6 @@
   }
   (window.BeamPhone.apps = window.BeamPhone.apps || []).push({
     mount: mount,
-    onShow: function (name) { if (name === 'career') render(); }
+    onShow: function (name) { if (name === 'career') { if (window.BeamPhone.bridge && window.BeamPhone.bridge.world) window.BeamPhone.bridge.world('careerCatalog'); render(); } }
   });
 })();
