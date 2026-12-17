@@ -232,7 +232,7 @@
     var s = getState(), bank = window.BeamPhone.bank, profile = window.BeamPhone.profile;
     if (s.status !== 'active') return { ok: false, error: 'career_not_started' };
     if (purchasePending) return { ok: false, error: 'purchase_pending' };
-    if (!entry || !entry.id || !entry.price || !bank || !bank.isRegistered || !bank.isRegistered()) {
+    if (!entry || !entry.id || !(Number(entry.priceRub) > 0) || !bank || !bank.isRegistered || !bank.isRegistered()) {
       return { ok: false, error: 'bank_or_vehicle_unavailable' };
     }
     var priceMinor = profile.fromUsd(Number(entry.priceRub || 0) / 90);
