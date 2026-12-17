@@ -270,6 +270,7 @@
     var s = getState(), v = null, catalog = window.BeamPhone.taxiCareerCatalog || [];
     for (var i = 0; i < s.ownedVehicles.length; i++) if (s.ownedVehicles[i].id === vehicleId) v = s.ownedVehicles[i];
     if (!v) return { ok: false, error: 'vehicle_not_owned' };
+    setActiveVehicle(vehicleId);
     for (var j = 0; j < catalog.length; j++) if (catalog[j].model === v.modelId) {
       if (window.BeamPhone.bridge && window.BeamPhone.bridge.world) {
         window.BeamPhone.bridge.world('careerSpawn', catalog[j].id);
