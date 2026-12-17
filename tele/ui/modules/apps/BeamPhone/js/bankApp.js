@@ -175,6 +175,23 @@
     return take === need ? minor : conv(take, curOf(c), mainIso());
   }
 
+  // Idempotent career grant: a persistent transaction key prevents duplicate payouts after reloads.
+  function creditOnce(minor, cat, title, onceKey, cardId) {
+    var b = bank();
+    if (!b || !b.reg || !(minor > 0) || !onceKey) return false;
+    var all = cardsOf(b);
+    for (var i = 0; i < all.length; i++) {
+      var tx = all[i].tx || [];
+      for (var j = 0; j < tx.length; j++) if (tx[j].onceKey === onceKey) return true;
+    }
+    if (!credit(minor, cat, title, cardId)) return false;
+    var c = cardById(cardId || 'main');
+    if (!c || !c.tx || !c.tx.length) return false;
+    c.tx[0].onceKey = String(onceKey);
+    ud().touch('bank'); ud().flush();
+    return true;
+  }
+
   // ---------------------------------------------------------------- markup
   function html() {
     return '' +
@@ -573,7 +590,7 @@
     pushTx: pushTx, cardsOf: cardsOf, selCard: selCard, cardById: cardById, cidOf: cidOf, curOf: curOf, fmtC: fmtC, conv: conv, mainIso: mainIso, proceedPay: proceedPay,
     limit: limitMinor, view: function () { return view; }, core: function () { return core; }, esc: esc, ICON: ICON, setSt: function (o) { for (var k in o) st[k] = o[k]; }
   };
-  window.BeamPhone.bank = { isRegistered: registered, credit: credit, debit: debit, balance: function () { var b = bank(); return b ? b.bal : 0; }, cards: function () { var b = bank(); return b ? cardsOf(b) : []; },
+  window.BeamPhone.bank = { isRegistered: registered, credit: credit, creditOnce: creditOnce, debit: debit, balance: function () { var b = bank(); return b ? b.bal : 0; }, cards: function () { var b = bank(); return b ? cardsOf(b) : []; },
     // for the taxi app: the list of cards to choose from, and whether a card can cover an amount (phone's currency)
     cardList: function () { var b = bank(); return b ? cardsOf(b).map(function (c) { return { id: cidOf(c), last4: c.card.num.slice(-4), cur: P().regionByIso(curOf(c)).cur, bal: fmtC(c.bal, c), design: c.design || 'indigo' }; }) : []; },
     // an amount in the phone's currency, shown in the currency of the given card
