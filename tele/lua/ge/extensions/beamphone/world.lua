@@ -280,7 +280,7 @@ M.careerCatalog = function()
   local list = {}
   for _, item in ipairs(CAREER_CATALOG) do
     if careerEntry(item.id) then
-      list[#list + 1] = { id = item.id, model = item.model, name = item.name, price = item.price }
+      list[#list + 1] = { id = item.id, model = item.model, name = item.name, config = item.config, priceRub = item.priceRub, price = item.priceRub, condition = item.condition, category = item.category }
     end
   end
   emit({ type = 'careerCatalog', list = list })
