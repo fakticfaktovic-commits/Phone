@@ -156,7 +156,9 @@
       while (btn && btn !== view && !btn.getAttribute('data-tc-action')) btn = btn.parentNode;
       if (!btn || btn === view) return;
       var action = btn.getAttribute('data-tc-action');
-      if (action === 'open-tow') {\n        if (core.openApp) core.openApp('tow');\n      } else if (action === 'start') {
+      if (action === 'open-tow') {\n        if (core.openApp) core.openApp('tow');\n      } else if (action === 'open-tow') {
+        if (core.openApp) core.openApp('tow');
+      } else if (action === 'start') {
         var result = career.start({});
         if (result && result.ok) render();
       } else if (action === 'buy') {
@@ -202,9 +204,11 @@
     career = window.BeamPhone.taxiCareer;
     if (!career) { console.error('[BeamPhone] taxiCareer core is unavailable'); return; }
     core.addI18n(I18N);
-    view = core.addView('career', html(), 'open-career');\n    towView = core.addView('tow', towHtml(), 'open-tow');
+    view = core.addView('career', html(), 'open-career');
+    towView = core.addView('tow', towHtml(), 'open-tow');\n    towView = core.addView('tow', towHtml(), 'open-tow');
     if (!view) return;
     wire();
+    wireTow();
     if (window.BeamPhone.bridge && window.BeamPhone.bridge.world) window.BeamPhone.bridge.world('careerCatalog');
     render();
     career.onChange(function () { if (core.currentView() === 'career') render(); if (core.currentView() === 'tow') renderTow(); });
