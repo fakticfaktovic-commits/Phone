@@ -28,6 +28,7 @@
   };
 
   function t(key) { return core.t(key); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>\"']/g, function (x) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;' })[x]; }); }
   function fmtDistance(m) {
     m = Math.max(0, Number(m) || 0);
     return m >= 1000 ? (m / 1000).toFixed(1).replace('.', ',') + ' км' : Math.round(m) + ' м';
@@ -67,7 +68,21 @@
       '<section class="tc-section"><h3 data-i18n="tcSkills">Навыки</h3>' +
       skillRow('tcDriving', s.skills.driving) + skillRow('tcService', s.skills.customerService) +
       skillRow('tcNavigation', s.skills.navigation) + skillRow('tcMechanic', s.skills.mechanic) + '</section>' +
-      '<section class="tc-next"><b data-i18n="tcComing">Следующий этап</b><p data-i18n="tcComingText">Подключим стартовые деньги, первую машину и реальные выплаты после проверки этого экрана в игре.</p></section>';
+      '<section class="tc-section"><h3>Гараж</h3>' +
+      (s.ownedVehicles.length ? s.ownedVehicles.map(function (v) {
+        return '<div class="tc-stat" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0"><div><b>' + esc(v.name) + '</b><small style="display:block;opacity:.65">' + (s.activeVehicleId === v.id ? 'Активный автомобиль' : 'В автопарке') + '</small></div><button type="button" data-tc-action="spawn" data-id="' + esc(v.id) + '">Вывести</button>' +
+          (s.activeVehicleId === v.id ? '' : '<button type="button" data-tc-action="active" data-id="' + esc(v.id) + '">Выбрать</button>') + '</div>';
+      }).join('') : '<p>Пока нет собственных автомобилей.</p>') +
+      '</section>' +
+      '<section class="tc-section"><h3>Автосалон</h3>' +
+      ((window.BeamPhone.taxiCareerCatalog || []).length ? window.BeamPhone.taxiCareerCatalog.map(function (v) {
+        var owned = s.ownedVehicles.some(function (o) { return o.modelId === v.model; });
+        var price = window.BeamPhone.profile.fromUsd(v.price);
+        return '<div class="tc-stat" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0"><div><b>' + esc(v.name) + '</b><small style="display:block;opacity:.65">' + window.BeamPhone.profile.fmt(price) + '</small></div>' +
+          (owned ? '<span>Куплен</span>' : '<button type="button" data-tc-action="buy" data-id="' + Number(v.id) + '">Купить</button>') + '</div>';
+      }).join('') : '<p>Загружаем список доступных автомобилей…</p>') +
+      '</section>' +
+      '<section class="tc-next"><b>Обслуживание</b><p>Заправка и ремонт доступны через действующие сервисы BeamPhone. Состояние и стоимость обслуживания собственного автопарка будут подключены после проверки реальных операций в игре.</p></section>';
   }
   function render() {
     if (!view) return;
@@ -84,9 +99,23 @@
       var btn = ev.target;
       while (btn && btn !== view && !btn.getAttribute('data-tc-action')) btn = btn.parentNode;
       if (!btn || btn === view) return;
-      if (btn.getAttribute('data-tc-action') === 'start') {
+      var action = btn.getAttribute('data-tc-action');
+      if (action === 'start') {
         var result = career.start({});
         if (result && result.ok) render();
+      } else if (action === 'buy') {
+        var catalog = window.BeamPhone.taxiCareerCatalog || [], entry = null, id = Number(btn.getAttribute('data-id'));
+        for (var i = 0; i < catalog.length; i++) if (Number(catalog[i].id) === id) entry = catalog[i];
+        if (entry) {
+          var bought = career.purchaseVehicle(entry);
+          if (!bought.ok) window.BeamPhone.world.notify('bank', 'Покупка автомобиля', bought.error === 'insufficient_funds' ? 'Недостаточно денег на счёте.' : 'Не удалось начать покупку.');
+          render();
+        }
+      } else if (action === 'spawn') {
+        career.spawnOwnedVehicle(btn.getAttribute('data-id'));
+      } else if (action === 'active') {
+        career.setActiveVehicle(btn.getAttribute('data-id'));
+        render();
       }
     });
   }
@@ -98,6 +127,7 @@
     view = core.addView('career', html(), 'open-career');
     if (!view) return;
     wire();
+    if (window.BeamPhone.bridge && window.BeamPhone.bridge.world) window.BeamPhone.bridge.world('careerCatalog');
     render();
     career.onChange(function () { if (core.currentView() === 'career') render(); });
   }
