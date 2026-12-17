@@ -688,7 +688,7 @@ M.onUpdate = function(dtReal, dtSim)
       repairJob = nil
       if target then
         ignoreResetUntil = clock + 4
-        local ok = pcall(function() target:queueLuaCommand('obj:requestReset(RESET_PHYSICS)'); target:resetBrokenFlexMesh() end)
+        local ok = pcall(function() target:queueLuaCommand('obj:requestReset(RESET_PHYSICS)'); target:resetBrokenFlexMesh(); target:queueLuaCommand('beamstate.reset()') end)
         emit({ type = 'repairJobDone', ok = ok })
       else
         emit({ type = 'repairJobDone', ok = false })
