@@ -138,3 +138,75 @@ if (career && career.isStarted()) {
 - Добавлена панель DEBUG: начисление 1 000 / 10 000 / 1 000 000 ₽ на BeamBank, выдача XP, репутации, тестовая поездка, обновление каталога и сброс статистики/навыков (гараж и банковский счёт не удаляются).
 - Цены в Lua-каталоге задаются как `priceRub`; JS переводит их через курс профиля. Спавн принимает только числовой ID из локального белого списка; конфигурация передаётся только для заранее заданной записи.
 - Статическая проверка JS синтаксиса выполнена. Доступность каждой модовой модели, корректность конкретных .pc-конфигов и реальный спавн/покупка/возврат денег требуют запуска в BeamNG; неизвестные/неустановленные модели фильтруются и не показываются.
+
+
+---
+
+## Техническое обновление: ошибка цены автосалона — 17.12.2026
+
+### Диагностика
+Путь данных цены:
+1. tele/lua/ge/extensions/beamphone/world.lua содержит CAREER_CATALOG; цены записаны в RUB как priceRub.
+2. M.careerCatalog() отправляет событие careerCatalog с массивом записей.
+3. taxiCareer.js сохраняет список в window.BeamPhone.taxiCareerCatalog.
+4. taxiCareerApp.js вычисляет сумму: profile.fromUsd(Number(v.priceRub || 0) / 90), затем profile.fmt.
+5. purchaseVehicle(entry) проверяет entry.priceRub > 0, конвертирует RUB в валюту профиля и вызывает bank.debit.
+6. После списания UI вызывает Lua careerSpawn; только событие успешного спавна должно добавлять автомобиль в ownedVehicles. При ok=false вызывается возврат через bank.credit.
+
+Корневая причина: сериализатор каталога передавал price = item.price, но в элементах каталога задано priceRub. Поле priceRub терялось при передаче Lua → JS. UI подставлял 0, а profile.fromUsd(0) ограничивал сумму минимумом одной единицы валюты (для RUB — 1 ₽). Проверка покупки затем возвращала bank_or_vehicle_unavailable, так как priceRub отсутствовал.
+
+### Исправление
+Коммит 25d6385f718678150a1df60cbd7172f974755c3a в ветке taxi-career-tele изменил сериализатор: теперь он передаёт id, model, name, config, priceRub, price, condition и category. priceRub берётся из item.priceRub; поле price сохранено как совместимый alias. Это также восстанавливает передачу конфигурации и condition в JS.
+
+### Валютная модель
+- CAREER_CATALOG.*.priceRub — целые рубли.
+- BeamPhone profile.fromUsd(usd) принимает USD как базовую величину и возвращает minor units валюты текущего профиля.
+- В Career рубли переводятся в USD по принятому справочному курсу 90 RUB/USD: profile.fromUsd(priceRub / 90).
+- profile.fmt(minor) отображает сумму; bank.debit(minor, ...) списывает её с основной карты с учётом валюты карты.
+- Для валют без дробных единиц профиль округляет сумму до целой денежной единицы. Не использовать fromUsd(0) для отображения отсутствующей/невалидной цены: сначала проверять priceRub > 0.
+
+### Важные файлы и ответственность
+| Путь | Назначение |
+|---|---|
+| tele/ui/modules/apps/BeamPhone/app.js | Загрузка модулей приложения; порядок загрузки world bridge и Career важен |
+| tele/ui/modules/apps/BeamPhone/app.json | Метаданные UI-приложения |
+| tele/ui/modules/apps/BeamPhone/js/beamngBridge.js | Мост UI ↔ Lua, в том числе careerCatalog и careerSpawn |
+| tele/lua/ge/extensions/beamphone/world.lua | Lua API мира, каталог автомобилей, проверка доступности модели, запрос спавна |
+| tele/ui/modules/apps/BeamPhone/js/taxiCareer.js | Состояние карьеры, стартовый бонус, покупка, списание/возврат, гараж, ремонт, DEBUG |
+| tele/ui/modules/apps/BeamPhone/js/taxiCareerApp.js | Экраны Career, автосалон, гараж и кнопки DEBUG |
+| tele/ui/modules/apps/BeamPhone/styles/taxiCareer.css | Стили Career |
+| tele/ui/modules/apps/BeamPhone/js/bankApp.js | BeamBank API: credit, debit, creditOnce, регистрация счёта |
+| tele/ui/modules/apps/BeamPhone/js/profile.js | Валюты, курсы, fromUsd, fmt, форматирование сумм |
+| tele/ui/modules/apps/BeamPhone/js/uberApp.js | Завершение Uber-заказа; передача результата в статистику карьеры |
+| tele/ui/modules/apps/BeamPhone/js/ui.js | Навигация/регистрация разделов UI |
+
+### Структура и рабочая среда
+В репозитории есть две папки с исходниками:
+- tele/ — активная рабочая копия для Taxi Career и текущей сборки.
+- phone/ — отдельная исходная/предыдущая копия BeamPhone и справочные автомобильные сканы. Не переносить изменения автоматически между ними.
+
+Локальные пути:
+- проект: C:\Projects\BeamPhone
+- сборщик: C:\Projects\BeamPhone\Build_BeamPhone.ps1
+- результат: C:\Projects\BeamPhone\BeamPhone_TaxiCareer.zip
+- игра: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive
+- моды: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods
+
+Сборка/установка — выполнить в PowerShell:
+Set-Location "C:\Projects\BeamPhone"
+git switch taxi-career-tele
+git pull --ff-only origin taxi-career-tele
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\Build_BeamPhone.ps1"
+Copy-Item ".\BeamPhone_TaxiCareer.zip" "C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\" -Force
+
+### Статус проверки после исправления
+- [x] Причина потери priceRub найдена в Lua-сериализаторе.
+- [x] Исправлена передача priceRub, config, condition, category.
+- [ ] Сборка ZIP после исправления выполнена локально.
+- [ ] Проверено отображение цен в BeamNG.
+- [ ] Проверена реальная покупка и списание.
+- [ ] Проверен успешный спавн/вход в купленный автомобиль.
+- [ ] Проверен возврат денег при отказе спавна.
+- [ ] Повторно проверены Uber, HUD и DEBUG.
+
+Не заявлять пункты с [ ] как работающие в игре, пока пользователь не подтвердит тест.
