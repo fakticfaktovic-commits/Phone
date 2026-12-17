@@ -1,716 +1,548 @@
-﻿BEAMNG DRIVE — ПОЛНЫЙ СПИСОК МАШИН
-Дата сканирования: 12/17/2026 07:27:39
-
-
-========================================
-Штатная игра: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles
-========================================
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\anticut.zip
-Машины: anticut
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\atv.zip
-Машины: atv
-JBEAM: 48 | PC: 7
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\autobello.zip
-Машины: autobello
-JBEAM: 132 | PC: 18
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\ball.zip
-Машины: ball
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\barrels.zip
-Машины: barrels
-JBEAM: 1 | PC: 2
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\barrier.zip
-Машины: barrier
-JBEAM: 1 | PC: 4
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\barrier_plastic.zip
-Машины: barrier_plastic
-JBEAM: 6 | PC: 8
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\barstow.zip
-Машины: barstow
-JBEAM: 48 | PC: 21
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\bastion.zip
-Машины: bastion
-JBEAM: 51 | PC: 20
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\blockwall.zip
-Машины: blockwall
-JBEAM: 4 | PC: 11
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\bluebuck.zip
-Машины: bluebuck
-JBEAM: 62 | PC: 34
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\bolide.zip
-Машины: bolide
-JBEAM: 133 | PC: 21
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\bollard.zip
-Машины: bollard
-JBEAM: 1 | PC: 6
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\boxutility.zip
-Машины: boxutility
-JBEAM: 12 | PC: 7
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\boxutility_large.zip
-Машины: boxutility_large
-JBEAM: 12 | PC: 8
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\burnside.zip
-Машины: burnside
-JBEAM: 70 | PC: 24
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\bx.zip
-Машины: bx
-JBEAM: 92 | PC: 36
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\cannon.zip
-Машины: cannon
-JBEAM: 3 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\caravan.zip
-Машины: caravan
-JBEAM: 11 | PC: 2
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\cardboard_box.zip
-Машины: cardboard_box
-JBEAM: 2 | PC: 2
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\cargotrailer.zip
-Машины: cargotrailer
-JBEAM: 15 | PC: 7
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\car_crusher.zip
-Машины: car_crusher
-JBEAM: 16 | PC: 2
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\chair.zip
-Машины: chair
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\christmas_tree.zip
-Машины: christmas_tree
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\citybus.zip
-Машины: citybus
-JBEAM: 42 | PC: 7
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\common.zip
-Машины: common
-JBEAM: 885 | PC: 0
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\cones.zip
-Машины: cones
-JBEAM: 1 | PC: 7
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\containerTrailer.zip
-Машины: containerTrailer
-JBEAM: 25 | PC: 13
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\couch.zip
-Машины: couch
-JBEAM: 3 | PC: 6
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\covet.zip
-Машины: covet
-JBEAM: 157 | PC: 40
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\crowdbarrier.zip
-Машины: crowdbarrier
-JBEAM: 19 | PC: 10
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\delineator.zip
-Машины: delineator
-JBEAM: 2 | PC: 10
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\dino.zip
-Машины: dino
-JBEAM: 1 | PC: 3
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\dolly.zip
-Машины: dolly
-JBEAM: 6 | PC: 2
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\dryvan.zip
-Машины: dryvan
-JBEAM: 32 | PC: 13
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\dumptruck.zip
-Машины: dumptruck
-JBEAM: 53 | PC: 9
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\engine_props.zip
-Машины: engine_props
-JBEAM: 7 | PC: 6
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\etk800.zip
-Машины: etk800
-JBEAM: 59 | PC: 29
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\etkc.zip
-Машины: etkc
-JBEAM: 57 | PC: 17
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\etki.zip
-Машины: etki
-JBEAM: 63 | PC: 35
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\eu_trailers.zip
-Машины: eu_trailers
-JBEAM: 66 | PC: 25
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\flail.zip
-Машины: flail
-JBEAM: 3 | PC: 2
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\flatbed.zip
-Машины: flatbed
-JBEAM: 30 | PC: 22
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\flipramp.zip
-Машины: flipramp
-JBEAM: 3 | PC: 2
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\frameless_dump.zip
-Машины: frameless_dump
-JBEAM: 12 | PC: 3
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\fridge.zip
-Машины: fridge
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\fullsize.zip
-Машины: fullsize
-JBEAM: 74 | PC: 24
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\gate.zip
-Машины: gate
-JBEAM: 7 | PC: 2
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\haybale.zip
-Машины: haybale
-JBEAM: 5 | PC: 6
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\hopper.zip
-Машины: hopper
-JBEAM: 77 | PC: 26
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\inflated_mat.zip
-Машины: inflated_mat
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\kickplate.zip
-Машины: kickplate
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\lansdale.zip
-Машины: lansdale
-JBEAM: 114 | PC: 30
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\large_angletester.zip
-Машины: large_angletester
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\large_bridge.zip
-Машины: large_bridge
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\large_cannon.zip
-Машины: large_cannon
-JBEAM: 5 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\large_crusher.zip
-Машины: large_crusher
-JBEAM: 2 | PC: 4
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\large_hamster_wheel.zip
-Машины: large_hamster_wheel
-JBEAM: 5 | PC: 3
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\large_roller.zip
-Машины: large_roller
-JBEAM: 10 | PC: 2
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\large_spinner.zip
-Машины: large_spinner
-JBEAM: 23 | PC: 17
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\large_tilt.zip
-Машины: large_tilt
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\large_tire.zip
-Машины: large_tire
-JBEAM: 3 | PC: 2
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\legran.zip
-Машины: legran
-JBEAM: 71 | PC: 33
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\logs.zip
-Машины: logs
-JBEAM: 2 | PC: 42
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\log_trailer.zip
-Машины: log_trailer
-JBEAM: 21 | PC: 14
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\marble_block.zip
-Машины: marble_block
-JBEAM: 3 | PC: 4
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\mattress.zip
-Машины: mattress
-JBEAM: 3 | PC: 6
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\md_series.zip
-Машины: md_series
-JBEAM: 260 | PC: 37
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\metal_box.zip
-Машины: metal_box
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\metal_ramp.zip
-Машины: metal_ramp
-JBEAM: 2 | PC: 3
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\midsize.zip
-Машины: midsize
-JBEAM: 66 | PC: 21
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\midtruck.zip
-Машины: midtruck
-JBEAM: 89 | PC: 21
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\miramar.zip
-Машины: miramar
-JBEAM: 87 | PC: 27
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\moonhawk.zip
-Машины: moonhawk
-JBEAM: 48 | PC: 25
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\nine.zip
-Машины: nine
-JBEAM: 121 | PC: 26
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\percheron.zip
-Машины: percheron
-JBEAM: 131 | PC: 22
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\pessima.zip
-Машины: pessima
-JBEAM: 55 | PC: 15
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\piano.zip
-Машины: piano
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\pickup.zip
-Машины: pickup
-JBEAM: 194 | PC: 74
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\pigeon.zip
-Машины: pigeon
-JBEAM: 51 | PC: 11
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\porta_potty.zip
-Машины: porta_potty
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\pressure_ball.zip
-Машины: pressure_ball
-JBEAM: 2 | PC: 2
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\racetruck.zip
-Машины: racetruck
-JBEAM: 37 | PC: 3
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\rallyflags.zip
-Машины: rallyflags
-JBEAM: 6 | PC: 9
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\rallysigns.zip
-Машины: rallysigns
-JBEAM: 1 | PC: 14
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\rallytape.zip
-Машины: rallytape
-JBEAM: 6 | PC: 13
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\roadsigns.zip
-Машины: roadsigns
-JBEAM: 2 | PC: 13
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\roamer.zip
-Машины: roamer
-JBEAM: 68 | PC: 35
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\rockbouncer.zip
-Машины: rockbouncer
-JBEAM: 30 | PC: 3
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\rocks.zip
-Машины: rocks
-JBEAM: 1 | PC: 9
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\rock_pile.zip
-Машины: rock_pile
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\rollover.zip
-Машины: rollover
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\roof_crush_tester.zip
-Машины: roof_crush_tester
-JBEAM: 2 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\sawhorse.zip
-Машины: sawhorse
-JBEAM: 2 | PC: 8
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\sbr.zip
-Машины: sbr
-JBEAM: 58 | PC: 23
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\scintilla.zip
-Машины: scintilla
-JBEAM: 106 | PC: 16
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\shipping_container.zip
-Машины: shipping_container
-JBEAM: 1 | PC: 23
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\simple_traffic.zip
-Машины: simple_traffic
-JBEAM: 267 | PC: 254
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\spikestrip.zip
-Машины: spikestrip
-JBEAM: 13 | PC: 11
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\starlander.zip
-Машины: starlander
-JBEAM: 146 | PC: 44
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\steel_coil.zip
-Машины: steel_coil
-JBEAM: 1 | PC: 11
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\streetlight.zip
-Машины: streetlight
-JBEAM: 1 | PC: 2
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\sunburst2.zip
-Машины: sunburst2
-JBEAM: 117 | PC: 40
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\suspensionbridge.zip
-Машины: suspensionbridge
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\tanker.zip
-Машины: tanker
-JBEAM: 25 | PC: 20
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\testroller.zip
-Машины: testroller
-JBEAM: 11 | PC: 6
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\tiltdeck.zip
-Машины: tiltdeck
-JBEAM: 55 | PC: 13
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\tirestacks.zip
-Машины: tirestacks
-JBEAM: 1 | PC: 7
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\tirewall.zip
-Машины: tirewall
-JBEAM: 1 | PC: 5
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\trafficbarrel.zip
-Машины: trafficbarrel
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\trampoline.zip
-Машины: trampoline
-JBEAM: 2 | PC: 6
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\trashbin.zip
-Машины: trashbin
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\tsfb.zip
-Машины: tsfb
-JBEAM: 12 | PC: 7
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\tub.zip
-Машины: tub
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\tube.zip
-Машины: tube
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\tv.zip
-Машины: tv
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\unicycle.zip
-Машины: unicycle
-JBEAM: 3 | PC: 4
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\us_semi.zip
-Машины: us_semi
-JBEAM: 186 | PC: 42
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\utv.zip
-Машины: utv
-JBEAM: 57 | PC: 7
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\van.zip
-Машины: van
-JBEAM: 111 | PC: 39
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\vivace.zip
-Машины: vivace
-JBEAM: 170 | PC: 55
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\wall.zip
-Машины: wall
-JBEAM: 1 | PC: 2
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\weightpad.zip
-Машины: weightpad
-JBEAM: 4 | PC: 2
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\wendover.zip
-Машины: wendover
-JBEAM: 62 | PC: 26
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\wigeon.zip
-Машины: wigeon
-JBEAM: 37 | PC: 7
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\wl40.zip
-Машины: wl40
-JBEAM: 73 | PC: 11
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\woodcrate.zip
-Машины: woodcrate
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\content\vehicles\woodplanks.zip
-Машины: woodplanks
-JBEAM: 1 | PC: 2
-
-========================================
-Мод: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods
-========================================
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\2021-2024_GMC_Yukon_v1.5_by_Spadie.zip
-Машины: common, yuko23_spd
-JBEAM: 50 | PC: 13
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\2021-2024_gmc_yukon_v10.zip
-Машины: common, yuko23_spd
-JBEAM: 50 | PC: 13
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\21-23_Sierra.zip
-Машины: 2021gmcsierra, common
-JBEAM: 78 | PC: 14
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\Audiarq_rs3.zip
-Машины: arq_rs3
-JBEAM: 74 | PC: 24
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\Audi_A5_S5_RS5_B8_V1.2_Diey.zip
-Машины: rs5menu
-JBEAM: 94 | PC: 27
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\Audi_A5_S5_RS5_B9_PHAIEN_v1.2.zip
-Машины: audib9
-JBEAM: 102 | PC: 78
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\Aud_rs6c8_v1.6.zip
-Машины: rs6c8law
-JBEAM: 206 | PC: 6
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\beefy_2019_gmc_2500_hd.zip
-Машины: common, GMCFN
-JBEAM: 97 | PC: 12
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\BelazUpdate.zip
-Машины: belaz_75710
-JBEAM: 56 | PC: 2
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\BMWf90bbnV3_31.zip
-Машины: f90bbn
-JBEAM: 172 | PC: 160
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\BMWM5G90116.zip
-Машины: common, m5g90law
-JBEAM: 120 | PC: 7
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\BMW_3-Series_M3_v3.1_by_Domestic.zip
-Машины: DomF80
-JBEAM: 65 | PC: 47
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\BMW_3Series_G20_v1.6_Domestic.zip
-Машины: G20_Domestic
-JBEAM: 62 | PC: 19
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\BSM Toyota Land Cruiser 250 v0.1.zip
-Машины: bsm_lc250
-JBEAM: 2 | PC: 2
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\Cadillac_Escalade.zip
-Машины: EscaladeMon
-JBEAM: 90 | PC: 4
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\DDC_Ford_F250.zip
-Машины: 1977_f250, common
-JBEAM: 123 | PC: 10
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\earthng_planet.zip
-Машины: e2r_ped, e2r_ped_man_a, e2r_ped_man_b, e2r_ped_man_c, e2r_ped_man_d, e2r_ped_woman_a, e2r_ped_woman_b, e2r_ped_woman_c, e2r_ped_woman_d, e2r_worker
-JBEAM: 10 | PC: 10
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\Ford Mustang Shelby GT500.zip
-Машины: common, s550
-JBEAM: 31 | PC: 9
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\ford_fusion_2017_v1.4.zip
-Машины: fusion17
-JBEAM: 18 | PC: 15
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\G63.zip
-Машины: gelik63
-JBEAM: 466 | PC: 90
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\GMC_TopKick_Kodiak_v1.0_by_TonyModz.zip
-Машины: topkick_tonymodz
-JBEAM: 438 | PC: 6
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\GMC_Yukon_2024_Spadie.zip
-Машины: common, yuko23_spd
-JBEAM: 50 | PC: 13
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\Hsolaaris_alpha_1_fix.zip
-Машины: solaaris
-JBEAM: 121 | PC: 10
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\inf_Chevrolet_Camaro_31.zip
-Машины: infcamarov3
-JBEAM: 55 | PC: 6
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\Inf_Ram_3500_Flatbed.zip
-Машины: inframtow
-JBEAM: 34 | PC: 2
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\lada_vesta_0.40u.zip
-Машины: vestayar
-JBEAM: 46 | PC: 26
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\lada_vesta_sport_cross-oper-avtozvuk.zip
-Машины: vestayar
-JBEAM: 46 | PC: 26
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\LXR_Rolls_Royce_Cullinan_v1.3.zip
-Машины: LXRculi
-JBEAM: 84 | PC: 15
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\matissator_e34.zip
-Машины: BMW_E34, common
-JBEAM: 136 | PC: 94
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\Mercedes Benz W223 2022 TwiXeR.zip
-Машины: Mercedes Benz W223 2022 TwiXeR
-JBEAM: 84 | PC: 18
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\Mercedes-Benz_w221_by_moskvasity.zip
-Машины: common, sw221
-JBEAM: 72 | PC: 28
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\Mercedes_Benz_W211_Update_Fix.zip
-Машины: common, w211mb
-JBEAM: 77 | PC: 42
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\Mercedes_Benz_W220.zip
-Машины: common, w220msb
-JBEAM: 72 | PC: 51
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\mud_truck_v11.zip
-Машины: pickup
-JBEAM: 1 | PC: 5
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\PGD_GMT400_v1.0_by_PhillyGriffDesigns.zip
-Машины: common, PGP_tahoe
-JBEAM: 48 | PC: 13
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\pigeon.zip
-Машины: pigeon
-JBEAM: 51 | PC: 11
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\porsche_992_v110.zip
-Машины: beammods_992, common
-JBEAM: 152 | PC: 37
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\porsche_cayenne_turbo_electric_2027_v01.zip
-Машины: bsm_cayenne
-JBEAM: 1 | PC: 1
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\Potent_full_1_771.zip
-Машины: Cherrier_Potent, simple_traffic
-JBEAM: 145 | PC: 51
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\ryancookie_taz_13_version_02_by_ko.zip
-Машины: baikal, common, mir
-JBEAM: 294 | PC: 107
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\Skoda_Octavia_4_Fastlane_v0.1.2.zip
-Машины: common, octavia4
-JBEAM: 114 | PC: 45
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\Toy_Land_Cruiser_2022_KHWYLD.zip
-Машины: common, LC300_2022_KHwylD
-JBEAM: 73 | PC: 7
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\vaz2108-21099.zip
-Машины: common, VAZ2109
-JBEAM: 168 | PC: 99
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\Vaz2115_fix0.40.zip
-Машины: pyatnar
-JBEAM: 97 | PC: 16
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\volkswagen-sharan-2016_Advanced_Update_v1.9_2024_by_ProDrive.zip
-Машины: common, sharan
-JBEAM: 72 | PC: 21
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\Volkswagen_Golf_MK8_OverRev.zip
-Машины: common, VWG8
-JBEAM: 79 | PC: 13
-
-Архив: C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\mods\Volvo_S90_v1.2_TorqueDistrict.zip
-Машины: volvos90
-JBEAM: 22 | PC: 16
-Папка не найдена: C:\Users\Дмитрий\AppData\Local\BeamNG\BeamNG.drive\mods
-
-========================================
-Всего найдено записей машин: 206
-Сканирование завершено.
+BEAMNG DRIVE — КАТАЛОГ ТРАНСПОРТА
+Сформировано по отчёту BEAMNG_CAR_NAMES.txt
+Дата исходного сканирования: 12/17/2026 07:37:23
+
+ИТОГИ
+Записей сканера: 183
+Уникальных транспортных моделей с типом Car/Truck/Heavy Machinery: 69
+  Легковые (Car): 47
+  Грузовые/автобусы (Truck): 20
+  Спецтехника (Heavy Machinery): 2
+Модовые записи без распознанного Type/Name: 15
+
+ПРИМЕЧАНИЯ К КАЧЕСТВУ ДАННЫХ
+- Внутренние ключи вида vehiclesData.model.Name — это ключи локализации, а не отображаемые названия. Они оставлены явно помеченными; для точной расшифровки нужен localization-файл игры.
+- Названия из JBeam не включены как названия машин: сканер собрал много названий деталей и запчастей.
+- Конфигурации перечислены по именам .pc и info_*.json. Имена .pc могут быть техническими идентификаторами.
+- Несколько архивов с одной моделью объединены в одну запись; все имена исходных архивов сохранены.
+- Props, trailers, пешеходы и служебные объекты не включены в основной каталог машин.
+
+============================================================
+ЛЕГКОВЫЕ АВТОМОБИЛИ (Car)
+============================================================
+
+BSM Porsche Cayenne Turbo Electric 2027 v0.1
+  Internal ID: bsm_cayenne
+  Brand: [not specified]
+  Source: porsche_cayenne_turbo_electric_2027_v01.zip
+  Configurations (1): standard
+
+Audi 5 Series B9
+  Internal ID: audib9
+  Brand: Audi
+  Source: Audi_A5_S5_RS5_B9_PHAIEN_v1.2.zip
+  Configurations (78): A5_CABRIO_FL_35TDI_A, A5_CABRIO_FL_35TFSI_A, A5_CABRIO_FL_advanced_40TFSI_A, A5_CABRIO_FL_advanced_40TFSI_quattro_A, A5_CABRIO_FL_sline_40TDI_quattro_A, A5_CABRIO_FL_sline_45TFSI_quattro_A, A5_CABRIO_PRE_35TDI_A, A5_CABRIO_PRE_35TFSI_M, A5_CABRIO_PRE_40TFSI_A, A5_CABRIO_PRE_40TFSI_quattro_A, A5_CABRIO_PRE_sline_40TDI_A, A5_CABRIO_PRE_sline_40TDI_quattro_A, A5_CABRIO_PRE_sline_45TFSI_quattro_A, A5_CABRIO_PRE_sline_50TDI_quattro_A, A5_COUPE_FL_35TDI_A, A5_COUPE_FL_35TFSI_A, A5_COUPE_FL_advanced_40TFSI_A, A5_COUPE_FL_advanced_40TFSI_quattro_A, A5_COUPE_FL_sline_40TDI_A, A5_COUPE_FL_sline_40TDI_quattro_A, A5_COUPE_FL_sline_40TDI_quattro_stage1_A, A5_COUPE_FL_sline_45TFSI_quattro_A, A5_COUPE_PRE_35TDI_A, A5_COUPE_PRE_35TFSI_M, A5_COUPE_PRE_40TFSI_A, A5_COUPE_PRE_40TFSI_quattro_A, A5_COUPE_PRE_sline_40TDI_A, A5_COUPE_PRE_sline_40TDI_quattro_A, A5_COUPE_PRE_sline_45TFSI_quattro_A, A5_COUPE_PRE_sline_50TDI_quattro_A ...
+
+Audi RS 3 Sedan
+  Internal ID: arq_rs3
+  Brand: Audi
+  Source: Audiarq_rs3.zip
+  Configurations (24): rs3_sedan_2022, rs3_sedan_build_stage1, rs3_sedan_build_stage2, rs3_sedan_build_stage2e85, rs3_sedan_build_stage3, rs3_sedan_build_stage4, rs3_sedan_build_stage5, rs3_sedan_build_stage6, rs3_sedan_ctcarbon, rs3_sedan_dynamic_plus, rs3_sedan_forged, rs3_sedan_launch_edition, rs3_sedan_manhart_500, rs3_sedan_maxton, rs3_sedan_pe_2023, rs3_sedan_revozport, rs3_sedan_track, rs3_sedan_us_2022, rs3_sportback_carbon, rs3_sportback_maxton, rs3_sportback_street, rs3_sportback_v7_2022, rs3_sportback_v7_manhart_500, rs3_sportback_v7_pe_2023
+
+Audi RS5 I (8T)
+  Internal ID: rs5menu
+  Brand: Audi
+  Source: Audi_A5_S5_RS5_B8_V1.2_Diey.zip
+  Configurations (27): A5 2.0 TDI Stock Facelift (A) (AWD), A5 2.0 TDI Stock Facelift (M) (AWD), A5 2.0 TDI Stock Pre-Facelift (A) (AWD), A5 2.0 TDI Stock Pre-Facelift (M) (AWD), A5 2.0 TFSI Stock Facelift (A) (AWD), A5 2.0 TFSI Stock Facelift (M) (AWD), A5 3.0 TDI Stock Facelift (A) (AWD), A5 3.0 TDI Stock Facelift (M) (AWD), A5 3.0 TDI Stock Facelift Modified V3 (A) (AWD), A5 3.0 TDI Stock Pre-Facelift (A) (AWD), A5 3.0 TDI Stock Pre-Facelift (M) (AWD), RS5 Modified V1 Pre-Facelift (A) (AWD), RS5 Modified V4 Facelift Blacked Out (A) (AWD), RS5 Stock Facelift (A) (AWD) (US), RS5 Stock Facelift (A) (AWD), RS5 Stock Pre-Facelift (A) (AWD) (US), RS5 Stock Pre-Facelift (A) (AWD), S5 Stock Facelift (A) (AWD) (US), S5 Stock Facelift (A) (AWD), S5 Stock Facelift Modified V2 (A) (AWD), S5 Stock Pre-Facelift (A) (AWD) (US), S5 Stock Pre-Facelift (A) (AWD), S5 Stock Pre-Facelift Modified V5 (A) (AWD), s530tfsifaceliftawda183331, s530tfsiprefacelifta270297, s5modifiedv6awdm817199, s5modifiedv7awdm019945
+
+Audi Sport GMBH C8 4K
+  Internal ID: rs6c8law
+  Brand: Audi Sport GMBH
+  Source: Aud_rs6c8_v1.6.zip
+  Configurations (6): RS6 Avant (A) HP, RS6 Avant ABT (A) HP, RS6 Avant Mansory (A) HP, Audi RS6 GT, Audi RS6 Performance, Audi RS6
+
+Autobello vehiclesData.autobello.Name
+  Internal ID: autobello
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Autobello
+  Source: autobello.zip
+  Configurations (18): 110a_m, 110b_m, 110_m, 130a_m, 130b_m, 130_m, 150, 150_rally, 150_track, autobuggy_baja_extreme, autobuggy_baja_spec, autobuggy_baja_unlimited, baja, carabinieri, Drag, gambler, street, tricolore
+
+BMW G20 3-Series
+  Internal ID: G20_Domestic
+  Brand: BMW
+  Source: BMW_3Series_G20_v1.6_Domestic.zip
+  Configurations (19): 330d RWD, 330d X-Drive, 330i RWD Base, 330i RWD E85, 330i RWD, 330i X-Drive, breadlocks, M340d X-Drive LCI, M340d X-Drive, M340i RWD, M340i Single Turbo LCI US-Spec, M340i White LCI US-Spec Single Turbo, M340i White LCI US-Spec, M340i X-Drive Hybrid E85, M340i X-Drive LCI US-Spec E85, M340i X-Drive LCI US-Spec, M340i X-Drive LCI, M340i X-Drive Stage 2, M340i X-Drive
+
+Bruckell vehiclesData.bastion.Name
+  Internal ID: bastion
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Bruckell
+  Source: bastion.zip
+  Configurations (20): base_v6_A, base_v6_awd_A, battlehawk_A, battlehawk_M, drag, drift, hotlap, luxe_v6_awd_A, luxe_v8_A, luxe_v8_awd_A, offroad, police_unmarked_v8_awd_A, police_v8_awd_A, redtail_A, sport_A, sport_gt_A, sport_gt_M, sport_M, street_tuned, taxi
+
+Bruckell vehiclesData.legran.Name
+  Internal ID: legran
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Bruckell
+  Source: legran.zip
+  Configurations (33): base_i4_facelift_M, base_i4_M, base_i4_wagon_facelift_M, custom, derby, derby_wagon, detective, firechief, luxe_v6_A, luxe_v6_wagon_A, police, race, rally, rally_asphalt, se_i4_A, se_i4_wagon_facelift_A, se_v6_A, se_v6_towing_A, se_v6_wagon_facelift_A, se_v6_wagon_offroad_facelift_A, sport_se_i4_facelift_A, sport_se_i4_facelift_M, sport_se_v6_awd_facelift_A, sport_se_v6_awd_facelift_M, sport_s_i4_A, sport_s_i4_M, sport_s_v6_A, sport_s_v6_M, s_i4_A, s_i4_wagon_A ...
+
+Bruckell vehiclesData.moonhawk.Name
+  Internal ID: moonhawk
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Bruckell
+  Source: moonhawk.zip
+  Configurations (25): detective, donk, drag, drift, drive, i6a, i6a_alt, i6m, i6m_alt, powerglow, race, terrible, v8a, v8a_alt, v8a_luxe, v8a_luxe_alt, v8a_sport, v8a_sport_alt, v8m, v8m_alt, v8m_luxe, v8m_luxe_alt, v8m_sport, v8m_sport_alt, v8special
+
+Bruckell vehiclesData.nine.Name
+  Internal ID: nine
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Bruckell
+  Source: nine.zip
+  Configurations (26): nine_coupe, nine_coupe_luxe, nine_dragvan, nine_drift, nine_gasser, nine_hotbeams, nine_hotrod_60s, nine_hotrod_vintage, nine_junkrod, nine_overlander, nine_pickup, nine_pickup_hotrod, nine_pickup_short, nine_police, nine_restomod, nine_restomod_coupe, nine_roadster, nine_roadster_luxe, nine_runner, nine_sedan, nine_sedan_luxe, nine_tasti_hotrod, nine_taxi, nine_van_ext, nine_van_standard, powerglow
+
+Burnside vehiclesData.burnside.Name
+  Internal ID: burnside
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Burnside
+  Source: burnside.zip
+  Configurations (24): 2doorSport_early_3M, 2doorSport_late_3A, 2door_early_2A, 2door_late_i6_3M, 2door_late_v8_3A, 2door_utility_early_3M, 2door_utility_late_3M, 4door_early_3M, 4door_early_luxe_2A, 4door_early_v8_3M_taxi, 4door_late_i6_2A, 4door_late_v8_3A_luxe, 4door_late_v8_3A_police, 4door_late_v8_3M, banger, bootlegger, custom, drag, gasser_late, leadsled, powerglow, ratrod, stockcar, stunned
+
+Cherrier vehiclesData.vivace.Name
+  Internal ID: vivace
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Cherrier
+  Source: vivace.zip
+  Configurations (55): ardente_190d_DCT, ardente_190d_DCT_comfort, ardente_190d_M, ardente_230_DCT, ardente_230_M, ardente_carabinieri, ardente_carminsport, ardente_ev, ardente_ev_sport, ardente_gendarmerie, ardente_race, ardente_rally, ardente_rally_asphalt, ardente_S_310_DCT, ardente_S_310_M, ardente_S_410Q_DCT, ardente_S_410Q_M, ardente_track, ardente_tuned, asphalt_SQ, driving_school, gravel_SQ, hillclimb_SQ, race_SQ, tograc_110d_M, tograc_110_M, tograc_150dqX_DCT, tograc_150dq_DCT, tograc_150dq_M, tograc_160q_DCT ...
+
+Chevy Camaro 
+  Internal ID: infcamarov3
+  Brand: Chevy
+  Source: inf_Chevrolet_Camaro_31.zip
+  Configurations (6): ZL1 1LE, ZL1 Police, RS, RS Style 2, ZL1, RS Police
+
+Civetta vehiclesData.bolide.Name
+  Internal ID: bolide
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Civetta
+  Source: bolide.zip
+  Configurations (21): 320gtt, 320gtt_targa, 320gtt_targa_us, 320gtt_us, 350, 350_targa, 350_targa_us, 350_us, 390gt, 390gt_strada, 390gt_targa, 390gt_targa_us, 390gt_us, clubracer, gambler, notte, polizia, race, rally_asphalt, rally_gravel, topspeed
+
+Civetta vehiclesData.scintilla.Name
+  Internal ID: scintilla
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Civetta
+  Source: scintilla.zip
+  Configurations (16): custom, dark_owl, drag, gt, gts, gts_corse, gts_corse_spider, gts_polizia, gts_spider, gts_topspeed, gtx, gtx_spider, gt_spider, offroad, race, rally
+
+ETK vehiclesData.etk800.Name
+  Internal ID: etk800
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: ETK
+  Source: etk800.zip
+  Configurations (29): 844_150_A, 844_150_M, 844_250_A, 844_250_M, 844_police_A, 844_track_M, 846x_driving_experience_A, 846x_ttsport_plus_DCT, 846_310d_A, 846_340_A, 846_340_M, 846_ttSport_custom_DCT, 846_ttsport_heritage_M, 854x_250_A, 854_150d_A, 854_150d_M, 854_190d_A, 854_190d_M, 854_190_A, 854_190_M, 854_police_A, 854_police_A_alt, 856xc_260d_A, 856xc_300_A, 856x_310d_A, 856x_340_A, 856_ttsport_DCT, 858_drift_M, rennspecht_8r_A
+
+ETK vehiclesData.etkc.Name
+  Internal ID: etkc
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: ETK
+  Source: etkc.zip
+  Configurations (17): kc4_250_A, kc4_250_M, kc4_street_tuned_M, kc6x_310d_A, kc6x_310d_driving_experience_M, kc6x_340_police_highway_A, kc6x_360_A, kc6x_360_M, kc6x_trackday_A, kc6_360_A, kc6_360_M, kc8x_ttsport_plus_DCT, kc8_drift_M, kc8_ttsport_DCT, kc8_ttsport_heritage_M, race_DCT, rennspecht_kr_A
+
+ETK vehiclesData.etki.Name
+  Internal ID: etki
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: ETK
+  Source: etki.zip
+  Configurations (35): 2400ix_A, 2400ix_A_alt, 2400ix_M, 2400ix_M_alt, 2400i_A, 2400i_A_alt, 2400i_M, 2400i_M_alt, 2400tix_sport_evo_M, 2400tix_sport_M, 2400tix_sport_M_alt, 2400ti_sport_evo_M, 2400ti_sport_M, 2400ti_sport_M_alt, 2400_A, 2400_A_alt, 2400_M, 2400_M_alt, 3000ix_A, 3000ix_A_alt, 3000ix_M, 3000ix_M_alt, 3000i_A, 3000i_A_alt, 3000i_M, 3000i_M_alt, cool, custom, drift, etki_career ...
+
+Ford Fusion (2017)
+  Internal ID: fusion17
+  Brand: Ford
+  Source: ford_fusion_2017_v1.4.zip
+  Configurations (15): Platinum, Platinum_Energi_Test, Platinum_Hybrid_Test, S, S_Hybrid, SE, Se_Energi, SE_Hybrid, Titanium, Titanium_Energi, Titanium_Hybrid, V6_AWD, SE_20_AWD, Titanium_20_AWD, Platinum_20_AWD
+
+Ford Mustang Shelby GT500
+  Internal ID: s550
+  Brand: Ford
+  Source: Ford Mustang Shelby GT500.zip
+  Configurations (9): customstreet848685, fathouseperformancetwinturbo001809, gt500stock500088, gt500trackpackage441755, hennesseyhpe1000717168, kongperformance166627, logictwinturbokit135004, nightrunner835340, no1n116647
+
+FPU vehiclesData.atv.Name
+  Internal ID: atv
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: FPU
+  Source: atv.zip
+  Configurations (7): adventure, base, custom, mudmaster, rescue, scout, zebra
+
+Gavril vehiclesData.barstow.Name
+  Internal ID: barstow
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Gavril
+  Source: barstow.zip
+  Configurations (21): 291a, 291a_sport, 291m, 291m_sport, 353a, 353a_sport, 353m, 353m_sport, 423a, 423a_sport, 423m, 423m_sport, awful, custom, drag, drift, i6a, i6m, kingsnake, lancehead, tracksport
+
+Gavril vehiclesData.bluebuck.Name
+  Internal ID: bluebuck
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Gavril
+  Source: bluebuck.zip
+  Configurations (34): 291a_2door, 291a_2door_mid, 291a_4door, 291a_4door_mid, 291m_2door, 291m_2door_mid, 291m_4door, 291m_4door_mid, 353a_2door, 353a_2door_hardtop, 353a_4door, 353a_4door_hardtop, 353m_2door, 353m_2door_hardtop, 353m_4door, 353m_4door_hardtop, 423a_2door_hardtop, 423a_4door_hardtop, 423m_2door_hardtop, 423m_4door_hardtop, 423m_roadsport, custom, drag, drift, horrible, i6a_2door, i6a_4door, i6m_2door, i6m_4door, interceptor ...
+
+Gavril vehiclesData.fullsize.Name
+  Internal ID: fullsize
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Gavril
+  Source: fullsize.zip
+  Configurations (24): bcpd, custom, custom2, drag, drift, excop, fleet, gambler, interceptor, limo_base, limo_derby, limo_luxe, limo_official, limo_special, lowrider, luxe, miserable, police, roadsport, sport, stock, taxi, track, unmarked
+
+Hirochi vehiclesData.sbr.Name
+  Internal ID: sbr
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Hirochi
+  Source: sbr.zip
+  Configurations (23): base_RWD_DCT, base_RWD_M, custom, drift, electric_300, electric_500, electric_800, hillclimb, hillclimb_SQ, powerglow, rally_am_asphalt, rally_am_gravel, S_AWD_DCT, S_AWD_M, S_RWD_DCT, S_RWD_M, track, TT_AWD_S2_DCT, TT_AWD_S2_M, TT_AWD_S_DCT, TT_AWD_S_M, TT_RWD_S_DCT, TT_RWD_S_M
+
+Hirochi vehiclesData.sunburst2.Name
+  Internal ID: sunburst2
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Hirochi
+  Source: sunburst2.zip
+  Configurations (40): apmTutorial_sunburst, base_CVT, base_EU_CVT, base_EU_M, base_EU_wagon_CVT, base_EU_wagon_M, base_wagon_CVT, comfort_CVT, comfort_M, comfort_wagon_CVT, comfort_wagon_M, drift_pro, drift_street, gendarmerie, interceptor, itasha, offroad, police, polizia, rally_am_asphalt, rally_am_gravel, rally_pro_asphalt, rally_pro_gravel, sport_EU_DCT, sport_EU_M, sport_EU_wagon_DCT, sport_EU_wagon_M, sport_RS2_DCT, sport_RS2_wagon_DCT, sport_RS_DCT ...
+
+Hirochi vehiclesData.utv.Name
+  Internal ID: utv
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Hirochi
+  Source: utv.zip
+  Configurations (7): base, custom, junior, plus, race, turbo, wild
+
+Hyundai Solaris
+  Internal ID: solaaris
+  Brand: Hyundai
+  Source: Hsolaaris_alpha_1_fix.zip
+  Configurations (10): [1.4] mt classic, [1.6] at classic, [1.6] mt classic, [1.6] mt comfort (@kirill16zz), [1.6] mt comfort (escape), [1.6] mt comfort, [1.6] mt elegance (uber), [1.6] mt elegance, [1.6] mt family, [1.6] mt limited edition
+
+Ibishu vehiclesData.bx.Name
+  Internal ID: bx
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Ibishu
+  Source: bx.zip
+  Configurations (36): 200bx_base_A, 200bx_base_M, 200bx_gtz_M, 200bx_type_ls_A, 200bx_type_ls_M, 200bx_type_l_A, 200bx_type_l_M, 240bx_coupe_dx_A, 240bx_coupe_dx_M, 240bx_coupe_lx_A, 240bx_coupe_lx_M, 240bx_coupe_rally_asp, 240bx_coupe_rally_gravel, 240bx_hatch_dx_A, 240bx_hatch_dx_M, 240bx_hatch_lxz_M, 240bx_hatch_lx_A, 240bx_hatch_lx_M, derby_M, diana_base_A, diana_base_M, diana_gtz_M, diana_type_ls_A, diana_type_ls_M, diana_type_l_A, diana_type_l_M, drag_A, police_A, police_alt_A, powerglow ...
+
+Ibishu vehiclesData.covet.Name
+  Internal ID: covet
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Ibishu
+  Source: covet.zip
+  Configurations (40): 13s_M, 15ee_m, 15gtz_turbo2_M, 15gtz_turbo_M, 15le_A, 15le_M, 15se_A, 15se_M, 15zxi_M, 3wheel, covet_career, covet_tutorial, custom, drag, DXi_A, DXi_M, DX_M, gamblertruck, gtz, guineapig_covet, LXi_A, LXi_M, pointless, police, race, rally_asphalt, rally_gravel, runner, skidplate, sport ...
+
+Ibishu vehiclesData.midsize.Name
+  Internal ID: midsize
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Ibishu
+  Source: midsize.zip
+  Configurations (21): custom, derby, drag, DX_A, DX_M, LX_A, LX_M, LX_sport_A, LX_sport_M, LX_V6_A, LX_V6_M, LX_V6_sport_A, LX_V6_sport_M, police, race, rally, special, stanced, taxi, turboburger, unmarked
+
+Ibishu vehiclesData.midsize.Name
+  Internal ID: pessima
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Ibishu
+  Source: pessima.zip
+  Configurations (15): custom, custom2, derby, drift, DX_A, DX_M, GTz, hillclimb, HX_M, LX_A, LX_M, race, rally, ZX_4ws_M, ZX_M
+
+Ibishu vehiclesData.miramar.Name
+  Internal ID: miramar
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Ibishu
+  Source: miramar.zip
+  Configurations (27): base_export_M_early, base_export_M_late, base_facelift_M, base_M, base_ute_facelift_M, base_ute_M, base_ute_plucky_M, custom, derby, drift, luxe_A, luxe_coupe_A, luxe_coupe_export_early_A, luxe_coupe_export_late_A, luxe_coupe_facelift_A, luxe_facelift_A, luxe_sedan_export_A_early, luxe_sedan_export_A_late, miramighty, race, safari_rally, sport, sport_coupe, sport_coupe_facelift, sport_facelift, ute_export_M_early, ute_export_M_late
+
+Ibishu vehiclesData.pigeon.Name
+  Internal ID: pigeon
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Ibishu
+  Source: pigeon.zip
+  Configurations (11): base, base_4w, cool_4w, drag, gambler, offroad_4w, race, stabilizer, streetcleaning, van, van_4w
+
+Ibishu vehiclesData.wigeon.Name
+  Internal ID: wigeon
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Ibishu
+  Source: wigeon.zip
+  Configurations (7): base, base_4w, drag, lx, lx_4w, mantis, pondskipper
+
+Lada Vesta
+  Internal ID: vestayar
+  Brand: Lada
+  Source: lada_vesta_0.40u.zip; lada_vesta_sport_cross-oper-avtozvuk.zip
+  Configurations (26): 1.6 AT DPS, 1.6 AT Millitary Police, 1.6 AT Test Drive, 1.6 MT BPAN, 1.6 MT Test Drive Cross, 1.8 AT Yandex Taxi, 1.8 MT Rossguard, 1.8 MT Taxi Maxim, 1.8 MT Test Drive Sport, 1.8 MT TwoFace, 1.8 MT Uber Taxi, AvtoZvuk @a204mp, Chechen Style @a204mp, comfort, Cross Black Edition @a204mp, cross1.6MT, cross1.8AT, cross1.8MT, exclusive, luxe, New Sport @a204mp, new, Oper Style @a204mp, oper, prestige, sport
+
+Lada (ВАЗ) 2115
+  Internal ID: pyatnar
+  Brand: Lada (ВАЗ)
+  Source: Vaz2115_fix0.40.zip
+  Configurations (16): 16mt, aze, AzeLow, Bpan, che, dam, Modnyy, ok, Oper, pac, pizdec, polic, Razbita, st, Strit zadniy privod, Zadniy privod
+
+Mercedes w211
+  Internal ID: w211mb
+  Brand: Mercedes
+  Source: Mercedes_Benz_W211_Update_Fix.zip
+  Configurations (42): .t.me@fixed_bm - creator, 1200hp, dps, e200 4matic cdi, e200 4matic facelift cdi, e200 cdi - stage 1, e200 cdi, e200 facelift cdi, e200 facelift, e250 4matic facelift - stage 1, e250 4matic facelift, e250 4matic, e250 facelift, e250, e260 4matic facelift, e260 4matic, e260 facelift, e260, e300 4matic facelift, e300 4matic, e300 cdi, e300 facelift, e300, e350 4matic - stage 2, e350 4matic facelift, e350 4matic, e350 facelift, e350, e500 4matic facelift, e500 facelift ...
+
+Mercedes-Benz S-Class (W223)
+  Internal ID: Mercedes Benz W223 2022 TwiXeR
+  Brand: Mercedes-Benz
+  Source: Mercedes Benz W223 2022 TwiXeR.zip
+  Configurations (18): S350 4MATIC Diesel AntiChrome, S350 4MATIC Diesel, S350 Diesel AntiChrome, S350 Diesel, S400 4MATIC Diesel AntiChrome, S400 4MATIC Diesel, S400 MANSORY Diesel, S450 4MATIC AntiChrome, S450 4MATIC, S480 MAYBACH, S500 4MATIC AntiChrome, S500 4MATIC, S500 BRABUS, S500 MANSORY, S580 4MATIC AntiChrome, S580 4MATIC, S580 MAYBACH, S680 MAYBACH
+
+Mercedes-Benz S-Class [W221]
+  Internal ID: sw221
+  Brand: Mercedes-Benz
+  Source: Mercedes-Benz_w221_by_moskvasity.zip
+  Configurations (28): 005 W221, 013, 500, amp, brabus_fl, by zakaz, Mercedes S - Class W221 By Ahishka774, Mercedes-Benz S 65 AMG Nekro [Tint], Mercedes-Benz S 65 AMG Nekro, Mercedes-Benz S 65 AMG [Tint], s250cdi_fl, s350cdi_fl, s350cdi_fl_4matic, s350_fl, s350_fl_4matic, s450cdi_fl, s450_fl, s450_fl_4matic, s500_fl, s500_fl_4matic, s600_fl, s63_fl, s63_fl_b, s63_fl_b_perf, s65_fl, w221 Ahishka774, w221 fsb, wald_fl
+
+Porsche 992.1
+  Internal ID: beammods_992
+  Brand: Porsche
+  Source: porsche_992_v110.zip
+  Configurations (37): 992 (SE) Sport Classic, 992 (se) st, 992 (SE) Targa 4S Heritage Design Edition, 992 (SE) Turbo 50 Years Heritage Design, 992 (SE) Turbo 50 Years, 992 Carrera (A), 992 Carrera 4 (A), 992 Carrera 4 Cabriolet (A), 992 Carrera 4GTS (A), 992 Carrera 4GTS (M), 992 Carrera 4GTS Cabriolet (A), 992 Carrera 4GTS Cabriolet (M), 992 Carrera 4S (A), 992 Carrera 4S (M), 992 Carrera 4S Cabriolet (A), 992 Carrera 4S Cabriolet (M), 992 Carrera Cabriolet (A), 992 Carrera GTS (A), 992 Carrera GTS (M), 992 Carrera GTS Cabriolet (A), 992 Carrera GTS Cabriolet (M), 992 Carrera S (A), 992 Carrera S (M), 992 Carrera S Cabriolet (A), 992 Carrera S Cabriolet (M), 992 GT3 (A), 992 GT3 (M), 992 GT3 Touring (A), 992 GT3 Touring (M), 992 GT3RS (A) ...
+
+Soliad vehiclesData.lansdale.Name
+  Internal ID: lansdale
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Soliad
+  Source: lansdale.zip
+  Configurations (30): 22_cargo_A, 22_cargo_late_A, 22_garage_M, 22_security_late_A, 25_base_A, 25_base_late_A, 25_derby_M, 25_rally_M, 25_S_M, 25_taxi_A, 25_TD_late_M, 25_TD_S_late_A, 25_TD_S_M, 25_tuner_M, 33_derby_late_M, 33_police_late_A, 33_S_A, 33_S_late_A, 33_S_sport_A, 33_S_sport_late_A, 38_overland_AWD_A, 38_race_late_M, 38_SE_AWD_A, 38_SE_AWD_late_A, 38_SE_sport_AWD_A, 38_SE_sport_AWD_late_A, 38_tuner_late_M, 44_drag_late_M, 44_tuner_special_AWD_SC_M, gambler500
+
+Soliad vehiclesData.wendover.Name
+  Internal ID: wendover
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Soliad
+  Source: wendover.zip
+  Configurations (26): base_v6_A, base_v6_A_facelift, derby, gambler, hillclimb, interceptor, junkhana, race, rally, safetycar, se_v6_A, se_v6_A_facelift, se_v8_A, se_v8_A_facelift, sport_se_v6_A, sport_se_v6_A_facelift, sport_se_v6_M, sport_se_v6_M_facelift, sport_se_v8_A, sport_se_v8_A_facelift, sport_s_v6_A, sport_s_v6_A_facelift, Street_tuned, super, s_v6_A, s_v6_A_facelift
+
+Toyota BSM Toyota Land Cruiser 250 v0.1
+  Internal ID: bsm_lc250
+  Brand: Toyota
+  Source: BSM Toyota Land Cruiser 250 v0.1.zip
+  Configurations (2): crawler, tailgate
+
+Volkswagen Golf MK8
+  Internal ID: VWG8
+  Brand: Volkswagen
+  Source: Volkswagen_Golf_MK8_OverRev.zip
+  Configurations (13): ersaew3794158, golfgtirealfl457301, gtics329068, gtics45274064, r20752021, r333199893, real50red677728, realgti50greem813840, realgticsnm590211, realr413163, realrblack795793, realrprflfffff609413, rs3658697
+
+Volvo S90
+  Internal ID: volvos90
+  Brand: Volvo
+  Source: Volvo_S90_v1.2_TorqueDistrict.zip
+  Configurations (16): d4_momentum, d5_inscription, police_t6_polis, police_t6_unmarked, police_t8_polis, police_t8_unmarked, snow_d5_inscription, snow_police_t8_polis, snow_t6_rdesign, t4_momentum, t5_inscription, t6_polished_chrome, t6_rdesign, t8_black_edition, t8_rdesign, torquedistrict_custom
+
+============================================================
+ГРУЗОВЫЕ АВТОМОБИЛИ И АВТОБУСЫ (Truck)
+============================================================
+
+2019 Gmc Sierra 2500 HD
+  Internal ID: GMCFN
+  Brand: 2019
+  Source: beefy_2019_gmc_2500_hd.zip
+  Configurations (12): Work Truck (Denali), Welding Rig (Denali), Stock (Slt), Snow White (Denali), Stock (Denali), Hunting Truck (Denali), Farm Truck (Denali), Detroit (Denali), Party Bus (Slt), Black Reaper (Denali), Clapped Welder (Fake SLT), Big Money Work Truck (Denali)
+
+Autobello vehiclesData.midtruck.Name
+  Internal ID: midtruck
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Autobello
+  Source: midtruck.zip
+  Configurations (21): 4x4_carrier_diesel, 4x4_carrier_petrol, 4x4_civillian_petrol, 4x4_pickup_diesel, 4x4_pickup_petrol, 4x4_police_petrol, 4x4_van_diesel, 4x4_van_petrol, 6x6_carrier_diesel, 6x6_carrier_petrol, 6x6_civillian_petrol, 6x6_firetruck_diesel, 6x6_firetruck_petrol, 6x6_pickup_diesel, 6x6_pickup_petrol, 6x6_rally_diesel, 6x6_shelter_diesel, 6x6_shelter_petrol, 6x6_support_diesel, 6x6_van_diesel, 6x6_van_petrol
+
+Caddilac Escalade
+  Internal ID: EscaladeMon
+  Brand: Caddilac
+  Source: Cadillac_Escalade.zip
+  Configurations (4): basic, Escalade (1), Escalade (2), Escalade (3)
+
+Cherrier vehiclesData.percheron.Name
+  Internal ID: percheron
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Cherrier
+  Source: percheron.zip
+  Configurations (22): l310_6x4_flatbed_M, l370_4x2_fifthwheel_A, l370_6x2_tag_box_M, l410_6x2_tag_tanker_M, l450_4x4_fiftwheel_A, l450_6x6_tankerMilk_M, s310_4x2_box_A, s310_4x2_flatbed_M, s310_6x6_mixer_A, s310_fifthwheel_m, s370_6x4_mixer_M, s370_6x6_tanker_A, s410_4x2_box_cola_A, s410_6x2_tag_tankerMilk_A, s410_6x4_tanker_M, s450hd_6x4_fifthwheel_M, s450_8x8_flatbed_A, xl450_4x2_6_fifthwheel_m, xl450_4x2_fifthwheel_M, xl450_6x2_tag_box_M, xl500_6x4_box_M, xl500_6x4_fifthwheel_m
+
+Ford F-250
+  Internal ID: 1977_f250
+  Brand: Ford
+  Source: DDC_Ford_F250.zip
+  Configurations (10): bigboyptp483697, Crawler, DesertRacer, FarmTruck, fummins, Grandpa's Rig, Old Schooler, Rancher, Stock, This
+
+Gavril vehiclesData.md_series.Name
+  Internal ID: md_series
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Gavril
+  Source: md_series.zip
+  Configurations (37): knockaway, md_60_ambulance, md_60_armored_police, md_60_armored_ramplow, md_60_cargobox, md_60_crewcab, md_60_derbybus, md_60_drift, md_60_flatbed, md_60_pickup_4wd, md_60_prisonbus, md_60_schoolbus, md_60_schoolbus_jato, md_60_schoolbus_offroad, md_60_tanker, md_60_towrig, md_70_ambulance_4wd, md_70_armored_bank, md_70_cargobox_facelift, md_70_derbybus, md_70_destroyer, md_70_dump, md_70_dump_crew, md_70_fifthwheel, md_70_logging, md_70_logging_unloaded, md_70_pickup, md_70_pickup_crew, md_70_pickup_crew_special, md_70_prisonbus ...
+
+Gavril vehiclesData.pickup.Name
+  Internal ID: pickup
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Gavril
+  Source: pickup.zip
+  Configurations (74): d10_423sport_A, d10_4wd_A, d10_4wd_parkranger, d10_4wd_zeta_A, d10_diesel_4wd_marauder_M, d10_ext_4wd_A, d15_423sport_A, d15_4wd_A, d15_4wd_A_facelift, d15_4wd_M, d15_4wd_offroad_M, d15_A, d15_crew_4wd_M, d15_crew_A_facelift, d15_crew_M, d15_crew_shortbed_4wd_A, d15_drift_M, d15_ext_4wd_A, d15_ext_4wd_M, d15_ext_A, d15_ext_A_facelift, d15_ext_customclassic_M, d15_ext_longbed_A, d15_ext_longbed_M, d15_ext_M, d15_farmhand_M, d15_fleet_ext_M, d15_fleet_ext_M_facelift, d15_fleet_longbed_M, d15_fleet_M_facelift ...
+
+Gavril vehiclesData.roamer.Name
+  Internal ID: roamer
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Gavril
+  Source: roamer.zip
+  Configurations (35): 4wd_facelift, 4wd_lxt_facelift, 4wd_xt_facelift, adventure, derby, drag, facelift, firechief, i6_4wd_m, i6_m, lxt_facelift, offroad, police, sheriff, sport, sport_ext, sport_ext_m, sport_m, street_tuned, unmarked, v8, v8_4wd, v8_4wd_lxt, v8_4wd_lxt_m, v8_4wd_m, v8_4wd_xt, v8_4wd_xt_m, v8_lxt, v8_lxt_35, v8_lxt_35_m ...
+
+Gavril vehiclesData.us_semi.Name
+  Internal ID: us_semi
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Gavril
+  Source: us_semi.zip
+  Configurations (42): t82_base, t82_custom, t82_ramplow, t83s_cargobox, t83s_dump, t83s_flatbed, t83s_logging, t83s_logging_unloaded, t83s_mixer, t83s_rollback, t83s_tanker, t83_base, t83_base_shuffleboard, t83_custom, t83_drag, t83_long, t83_longhaul, t83_longhaul_custom, t83_longhaul_special, t83_sleeper, t83_sleeper_alt, t83_stretch, t84s_destroyer, tc82s_cargobox, tc82s_rollback, tc82_base, tc82_base_shuffleboard, tc82_custom, tc83s_dump, tc83s_flatbed ...
+
+GMC Sierra
+  Internal ID: 2021gmcsierra
+  Brand: GMC
+  Source: 21-23_Sierra.zip
+  Configurations (14): at4335277, base681278, denali227028, denalifacelift331923, elevation620821, faceliftultimate160874, offroad148236, overlander678198, parkranger784272, police011851, prerunner621724, sle682953, syclonetribute474963, worktruck454720
+
+GMC TopKick / Kodiak
+  Internal ID: topkick_tonymodz
+  Brand: GMC
+  Source: GMC_TopKick_Kodiak_v1.0_by_TonyModz.zip
+  Configurations (6): tonymodz_kodiak_cat_c7, tonymodz_kodiak_duramax_lbz, tonymodz_kodiak_vortec_8100, tonymodz_topkick_duramax_lb7, tonymodz_topkick_duramax_lb7_blue, tonymodz_topkick_ironhide
+
+GMC Yukon
+  Internal ID: yuko23_spd
+  Brand: GMC
+  Source: 2021-2024_GMC_Yukon_v1.5_by_Spadie.zip; 2021-2024_gmc_yukon_v10.zip; GMC_Yukon_2024_Spadie.zip
+  Configurations (13): smokers edition, sle (a) rwd, sle (a) 4wd967549, denali ultimate (a) (tuned) 4wd, denali (a) rwd727277, denali (a) 4wd, at4 (a) 4wd, denali ultimate (a) 4wd504762, at4 (a) (fire) 4wd, at4 (a) (custom) 4wd, at4 (a) (police) 4wd, slt (a) 4wd535669, slt (a) rwd
+
+Hirochi vehiclesData.starlander.Name
+  Internal ID: starlander
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Hirochi
+  Source: starlander.zip
+  Configurations (44): limo_6x6, limo_base, limo_pickup, limo_safari, limo_suv, pickup_crewcab_6x6, pickup_crewcab_armor, pickup_crewcab_armor_recommissioned, pickup_crewcab_base, pickup_crewcab_custom, pickup_crewcab_openback, pickup_crewcab_premium, pickup_crewcab_premium_late, pickup_crewcab_restomod, pickup_crewcab_softtop_base, pickup_crewcab_softtop_premium, pickup_extcab_base, pickup_extcab_hardtop_premium_late, pickup_extcab_premium, pickup_shortcab_armor, pickup_shortcab_softtop_6x6, pickup_shortcab_softtop_base, pickup_shortcab_softtop_heavyduty, pickup_shortcab_zebratours, pickup_softtop_utility_base, pickup_stubby, slantback_hardtop_armor, slantback_hardtop_base, slantback_hardtop_custom, slantback_hardtop_police ...
+
+Ibishu vehiclesData.hopper.Name
+  Internal ID: hopper
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Ibishu
+  Source: hopper.zip
+  Configurations (26): carabinieri, classic, crawler, custom, desert_A, desert_M, drag, gecko, guineapig_hopper, lxt4_A, lxt4_M, lxt6_A, lxt6_M, offroad, parkranger, race, rock_racer, sheriff, sport_A, sport_M, xt4_A, xt4_M, xt6_A, xt6_M, zxt6_A, zxt6_M
+
+Mercedes-Benz G-Class
+  Internal ID: gelik63
+  Brand: Mercedes-Benz
+  Source: G63.zip
+  Configurations (90): bulkinspb, carbon_edition, crazycolor_green _us, crazycolor_green, crazycolor_orange _us, crazycolor_orange, crazycolor_purple _us, crazycolor_purple, crazycolor_red _us, crazycolor_red, crazycolor_yellow _us, crazycolor_yellow, edition_select, g270cdi_old, g320cdi_late, g320cdi_old, g320_old, g350d, g350_bluetec_dorest, g400cdi_old_grandedition, g500, g500_4x4, g500_late, g500_late_edition30, g500_old, g500_old_grandedition, g500_old_grandedition_us, g550_dorest, g550_old, g55_edition79 ...
+
+PGD GMT400
+  Internal ID: PGP_tahoe
+  Brand: PGD
+  Source: PGD_GMT400_v1.0_by_PhillyGriffDesigns.zip
+  Configurations (13): stock tahoe facelift, stock tahoe, stock yukon gt (plum), stock yukon gt, tahoe street lifted sas, tahoe street lifted, tahoe trail crawler, yukon gt street drag, yukon gt street lifted sas, yukon gt street lifted, yukon gt street, yukon hd tow rig, yukongt trail crawler
+
+Ram 3500 Flatbed 
+  Internal ID: inframtow
+  Brand: Ram
+  Source: Inf_Ram_3500_Flatbed.zip
+  Configurations (2): Custom, Stock
+
+SP vehiclesData.racetruck.Name
+  Internal ID: racetruck
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: SP
+  Source: racetruck.zip
+  Configurations (3): stadum_ST2, tt1_unlimited, tt2_spec
+
+SP vehiclesData.rockbouncer.Name
+  Internal ID: rockbouncer
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: SP
+  Source: rockbouncer.zip
+  Configurations (3): rock_bouncer_n2o, rock_crawler, rock_racer
+
+Wentward vehiclesData.citybus.Name
+  Internal ID: citybus
+  Display name: НЕ РАСШИФРОВАН (localization key)
+  Brand: Wentward
+  Source: citybus.zip
+  Configurations (8): base, city, hero, highway, vehiclesData.citybus.Name, rambus, safari, zebra
+
+============================================================
+СПЕЦТЕХНИКА (Heavy Machinery)
+============================================================
+
+Hirochi vehiclesData.dumptruck.Name
+  Internal ID: dumptruck
+  Source: dumptruck.zip
+  Configurations (9): bedless, blocks, extra, jato, loaded, quarry, stairs, standard, stripped
+
+Hirochi vehiclesData.wl40.Name
+  Internal ID: wl40
+  Source: wl40.zip
+  Configurations (11): arm_bucket, arm_bucket_alt, arm_fork, arm_fork_heavy, arm_sortingGrapple, mast_coil, mast_forklift, mast_handler, mast_handler_heavy, showLoader, tug
+
+============================================================
+МОДЫ, ТРЕБУЮЩИЕ ДОПОЛНИТЕЛЬНОЙ ПРОВЕРКИ
+============================================================
+
+  Internal ID: belaz_75710
+  Archive: BelazUpdate.zip
+  Name/Type: not found in info.json; do not treat archive filename as verified display name.
+
+  Internal ID: DomF80
+  Archive: BMW_3-Series_M3_v3.1_by_Domestic.zip
+  Name/Type: not found in info.json; do not treat archive filename as verified display name.
+
+  Internal ID: f90bbn
+  Archive: BMWf90bbnV3_31.zip
+  Name/Type: not found in info.json; do not treat archive filename as verified display name.
+
+  Internal ID: m5g90law
+  Archive: BMWM5G90116.zip
+  Name/Type: not found in info.json; do not treat archive filename as verified display name.
+
+  Internal ID: LXRculi
+  Archive: LXR_Rolls_Royce_Cullinan_v1.3.zip
+  Name/Type: not found in info.json; do not treat archive filename as verified display name.
+
+  Internal ID: BMW_E34
+  Archive: matissator_e34.zip
+  Name/Type: not found in info.json; do not treat archive filename as verified display name.
+
+  Internal ID: w220msb
+  Archive: Mercedes_Benz_W220.zip
+  Name/Type: not found in info.json; do not treat archive filename as verified display name.
+
+  Internal ID: pickup
+  Archive: mud_truck_v11.zip
+  Name/Type: not found in info.json; do not treat archive filename as verified display name.
+
+  Internal ID: Cherrier_Potent
+  Archive: Potent_full_1_771.zip
+  Name/Type: not found in info.json; do not treat archive filename as verified display name.
+
+  Internal ID: baikal
+  Archive: ryancookie_taz_13_version_02_by_ko.zip
+  Name/Type: not found in info.json; do not treat archive filename as verified display name.
+
+  Internal ID: mir
+  Archive: ryancookie_taz_13_version_02_by_ko.zip
+  Name/Type: not found in info.json; do not treat archive filename as verified display name.
+
+  Internal ID: octavia4
+  Archive: Skoda_Octavia_4_Fastlane_v0.1.2.zip
+  Name/Type: not found in info.json; do not treat archive filename as verified display name.
+
+  Internal ID: LC300_2022_KHwylD
+  Archive: Toy_Land_Cruiser_2022_KHWYLD.zip
+  Name/Type: not found in info.json; do not treat archive filename as verified display name.
+
+  Internal ID: VAZ2109
+  Archive: vaz2108-21099.zip
+  Name/Type: not found in info.json; do not treat archive filename as verified display name.
+
+  Internal ID: sharan
+  Archive: volkswagen-sharan-2016_Advanced_Update_v1.9_2024_by_ProDrive.zip
+  Name/Type: not found in info.json; do not treat archive filename as verified display name.
+
+RAW SCAN REPORT: phone/BEAMNG_CAR_NAMES.txt
+This catalog is a cleaned vehicle-focused index, not a complete list of every BeamNG prop/trailer.
