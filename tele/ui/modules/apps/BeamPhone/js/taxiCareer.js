@@ -122,8 +122,7 @@
     if (!state || state.status !== 'active' || state.starterGrantIssued) return false;
     var bank = window.BeamPhone.bank, profile = window.BeamPhone.profile;
     if (!bank || !bank.isRegistered || !bank.isRegistered() || !bank.creditOnce || !profile || !profile.fromUsd) {
-      state.starterGrantPending = true;
-      save(state);
+      if (!state.starterGrantPending) { state.starterGrantPending = true; save(state); }
       return false;
     }
     // RUB 5,000 converted to the phone's configured currency (the profile rate table is RUB/USD based).
