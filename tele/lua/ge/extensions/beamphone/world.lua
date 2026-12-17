@@ -448,8 +448,8 @@ end
 local sel = nil             -- the station the route leads to: { kind, x, y, z }
 local selAcc = 0
 
-local function nearestList(kind)
-  local me = playerVeh()
+local function nearestList(kind, vehicle)
+  local me = vehicle or playerVeh()
   if not me or not stations then return {} end
   local p = me:getPosition()
   local list = stations[kind == 2 and 'ev' or (kind == 3 and 'repair' or 'gas')] or {}
@@ -476,19 +476,21 @@ end
 M.repairScan = function()
   if not scan then startScan() end
   if not scan.done then emit({ type = 'repairPoints', scanning = true, list = {} }); return end
-  local list = nearestList(3)
+  local current = carVeh()
+  local list = nearestList(3, current)
   local top = {}
   for i = 1, math.min(5, #list) do
     top[i] = { id = list[i].id, x = list[i].x, y = list[i].y, z = list[i].z, d = list[i].d, name = list[i].name or ('Мастерская #' .. tostring(list[i].id)), fallback = (#stations.repair == #stations.gas and #scan.repair == 0) }
   end
-  local current = playerVeh(); local currentId = nil; if current then pcall(function() currentId = current:getID() end) end
+  local currentId = nil; if current then pcall(function() currentId = current:getID() end) end
   emit({ type = 'repairPoints', scanning = false, list = top, damageParts = (damageCache.vehicleId == currentId and damageCache.parts or 0), damageEnergy = (damageCache.vehicleId == currentId and damageCache.energy or 0) })
 end
 
 M.towRepair = function(pointId, waitSeconds)
-  local v = playerVeh()
+  -- carVeh() also resolves the last driven vehicle when the player is on foot.
+  local v = carVeh()
   if not v or isWalker(v) then emit({ type = 'repairTowStarted', ok = false, reason = 'no_vehicle' }); return end
-  local list = nearestList(3)
+  local list = nearestList(3, v)
   local point = nil
   for _, p in ipairs(list) do if p.id == num(pointId, -1) then point = p; break end end
   if not point then emit({ type = 'repairTowStarted', ok = false, reason = 'point_unavailable' }); return end
