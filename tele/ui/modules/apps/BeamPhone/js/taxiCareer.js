@@ -275,7 +275,7 @@
     setActiveVehicle(vehicleId);
     for (var j = 0; j < catalog.length; j++) if (catalog[j].model === v.modelId) {
       if (window.BeamPhone.bridge && window.BeamPhone.bridge.world) {
-        window.BeamPhone.bridge.world('careerSpawn', catalog[j].id, s.level);
+        window.BeamPhone.bridge.world('careerSpawn', catalog[j].id, Math.max(s.level, Number(catalog[j].unlockLevel) || 1));
         return { ok: true, pending: true };
       }
     }
