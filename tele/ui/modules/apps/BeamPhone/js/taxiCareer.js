@@ -55,6 +55,7 @@
   function normalize(raw) {
     var s = isObject(raw) ? raw : blankState();
     var d = blankState();
+    var legacyGrantState = typeof s.starterGrantPending !== 'boolean' && typeof s.starterGrantIssued !== 'boolean';
     s.schemaVersion = SCHEMA_VERSION;
     s.status = s.status === 'active' ? 'active' : 'not_started';
     s.createdAt = number(s.createdAt, 0, 0, 9007199254740991);
@@ -66,7 +67,7 @@
       return isObject(v) && typeof v.id === 'string' && v.id.length > 0;
     }) : [];
     s.activeVehicleId = typeof s.activeVehicleId === 'string' ? s.activeVehicleId : null;
-    s.starterGrantPending = !!s.starterGrantPending;
+    s.starterGrantPending = legacyGrantState && s.status === 'active' ? true : !!s.starterGrantPending;
     s.starterGrantIssued = !!s.starterGrantIssued;
     if (s.activeVehicleId && !hasVehicle(s, s.activeVehicleId)) s.activeVehicleId = null;
     s.skills = isObject(s.skills) ? s.skills : d.skills;
