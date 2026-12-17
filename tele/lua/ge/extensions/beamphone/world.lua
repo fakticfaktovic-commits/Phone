@@ -355,7 +355,7 @@ local function cluster(points)
         joined = true; break
       end
     end
-    if not joined then out[#out + 1] = { x = p.x, y = p.y, z = p.z, sx = p.x, sy = p.y, sz = p.z, n = 1 } end
+    if not joined then out[#out + 1] = { x = p.x, y = p.y, z = p.z, name = p.name, sx = p.x, sy = p.y, sz = p.z, n = 1 } end
   end
   for i, c in ipairs(out) do c.id = i end
   return out
