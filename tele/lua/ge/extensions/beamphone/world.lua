@@ -414,7 +414,34 @@ local function scanStep()
   if scan.i > #scan.names then
     scan.done = true
     stations = { gas = cluster(scan.gas), ev = cluster(scan.ev), repair = cluster(scan.repair) }
-    if #stations.repair == 0 then stations.repair = stations.gas end
+    if #stations.repair == 0 then stations.repair = cluster(scan.gas) end
+    -- Last-resort city service points: road-network nodes are available on
+    -- most freeroam maps even when the map has no named garage/fuel props.
+    -- Pick spaced road nodes so the tow UI never ends up with an empty list.
+    if #stations.repair == 0 then
+      pcall(function()
+        local md = map and map.getMap and map.getMap()
+        local nodes = md and md.nodes
+        local chosen = {}
+        if type(nodes) == 'table' then
+          for _, nd in pairs(nodes) do
+            local p = nd and nd.pos
+            if p and p.x and p.y then
+              local far = true
+              for _, q in ipairs(chosen) do
+                local dx, dy = q.x - p.x, q.y - p.y
+                if dx * dx + dy * dy < 500 * 500 then far = false; break end
+              end
+              if far then
+                chosen[#chosen + 1] = { x = p.x, y = p.y, z = p.z or 0, name = 'Выездная ремонтная база' }
+                if #chosen >= 12 then break end
+              end
+            end
+          end
+        end
+        stations.repair = cluster(chosen)
+      end)
+    end
     emit({ type = 'scanned', gas = #stations.gas, ev = #stations.ev, repair = #stations.repair })
     if M.repairScan then M.repairScan() end
   end
@@ -467,9 +494,12 @@ M.towRepair = function(pointId, waitSeconds)
   local point = nil
   for _, p in ipairs(list) do if p.id == num(pointId, -1) then point = p; break end end
   if not point then emit({ type = 'repairTowStarted', ok = false, reason = 'point_unavailable' }); return end
+  -- setPosition(vec3) is the stable GE vehicle-object signature. The old
+  -- setPositionRotation(vec3, quat) call passed the wrong argument shape and
+  -- silently failed on current BeamNG builds.
   local moved = pcall(function()
-    local rot = v:getRotation()
-    v:setPositionRotation(vec3(point.x, point.y, point.z + 1.5), rot)
+    v:setPosition(vec3(point.x, point.y, point.z + 1.5))
+    pcall(function() v:setVelocity(vec3(0, 0, 0)) end)
   end)
   if not moved then emit({ type = 'repairTowStarted', ok = false, reason = 'tow_failed' }); return end
   local vid = nil; pcall(function() vid = v:getID() end)
