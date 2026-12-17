@@ -77,9 +77,11 @@
       '<section class="tc-section"><h3>Автосалон</h3>' +
       ((window.BeamPhone.taxiCareerCatalog || []).length ? window.BeamPhone.taxiCareerCatalog.map(function (v) {
         var owned = s.ownedVehicles.some(function (o) { return o.modelId === v.model; });
+        var requiredLevel = Math.max(1, Number(v.unlockLevel) || 1);
+        var unlocked = s.level >= requiredLevel;
         var price = window.BeamPhone.profile.fromUsd(Number(v.priceRub || 0) / 90);
-        return '<div class="tc-stat" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0"><div><b>' + esc(v.name) + '</b><small style="display:block;opacity:.65">' + esc(v.category || 'Автомобили') + ' · ' + window.BeamPhone.profile.fmt(price) + (Number(v.condition) < 30 ? ' · Под восстановление' : '') + '</small></div>' +
-          (owned ? '<span>Куплен</span>' : '<button type="button" data-tc-action="buy" data-id="' + Number(v.id) + '">Купить</button>') + '</div>';
+        var status = owned ? '<span>Куплен</span>' : (unlocked ? '<button type="button" data-tc-action="buy" data-id="' + Number(v.id) + '">Купить</button>' : '<span class="tc-locked">🔒 Откроется с уровня ' + requiredLevel + '</span>');
+        return '<div class="tc-stat" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0"><div><b>' + esc(v.name) + '</b><small style="display:block;opacity:.65">' + esc(v.category || 'Автомобили') + ' · ' + window.BeamPhone.profile.fmt(price) + ' · Ур. ' + requiredLevel + (Number(v.condition) < 30 ? ' · Под восстановление' : '') + '</small></div>' + status + '</div>';
       }).join('') : '<p>Загружаем список доступных автомобилей…</p>') +
       '</section>' +
       '<section class="tc-next"><b>Обслуживание</b><p>Полное восстановление активного автомобиля: ' + window.BeamPhone.profile.fmt(window.BeamPhone.profile.fromUsd(100 / 90)) + '.</p><button type="button" data-tc-action="repair">Отремонтировать активную машину</button><button type="button" data-tc-action="fuel">Заправить автомобиль</button><p>Топливо оплачивается по фактическому объёму через BeamBank.</p></section>' +
@@ -112,7 +114,7 @@
         for (var i = 0; i < catalog.length; i++) if (Number(catalog[i].id) === id) entry = catalog[i];
         if (entry) {
           var bought = career.purchaseVehicle(entry);
-          if (!bought.ok) window.BeamPhone.world.notify('bank', 'Покупка автомобиля', bought.error === 'insufficient_funds' ? 'Недостаточно денег на счёте.' : 'Не удалось начать покупку.');
+          if (!bought.ok) window.BeamPhone.world.notify('bank', 'Покупка автомобиля', bought.error === 'insufficient_funds' ? 'Недостаточно денег на счёте.' : (bought.error === 'level_locked' ? 'Автомобиль откроется на уровне ' + bought.requiredLevel + '.' : 'Не удалось начать покупку.'));
           render();
         }
       } else if (action === 'spawn') {
