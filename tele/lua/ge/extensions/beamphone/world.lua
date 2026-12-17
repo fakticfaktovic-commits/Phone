@@ -447,6 +447,20 @@ local function scanStep()
         stations.repair = cluster(chosen)
       end)
     end
+    -- Guaranteed mobile mechanic fallback. Some modded maps have no road
+    -- graph and no facility/TSStatic markers; in that case service the last
+    -- driven vehicle where it currently is rather than returning an empty UI.
+    if #stations.repair == 0 then
+      local v = carVeh()
+      if v then
+        pcall(function()
+          local p = v:getPosition()
+          if p and p.x and p.y then
+            stations.repair = { { id = 1, x = p.x, y = p.y, z = p.z or 0, name = 'Выездной механик — на месте' } }
+          end
+        end)
+      end
+    end
     emit({ type = 'scanned', gas = #stations.gas, ev = #stations.ev, repair = #stations.repair })
     if M.repairScan then M.repairScan() end
   end
