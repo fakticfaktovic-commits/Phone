@@ -173,7 +173,7 @@
       lua("extensions.load('" + ext + "'); extensions." + ext + "." + cmd + "(" + args.join(',') + ")");
     };
   }
-  var world = makeFacade('beamphone_world', { setFines: 1, setCamDraw: 1, vehicleInfo: 0, fuelScan: 1, fuelRoute: 2, fuelClear: 0, fuelInfo: 0, fuelFill: 2, repair: 0, careerCatalog: 0, careerSpawn: 2 });
+  var world = makeFacade('beamphone_world', { setFines: 1, setCamDraw: 1, vehicleInfo: 0, fuelScan: 1, fuelRoute: 2, fuelClear: 0, fuelInfo: 0, fuelFill: 2, repair: 0, careerCatalog: 0, careerSpawn: 3 });
   var passenger = makeFacade('beamphone_passenger', { suggest: 2, order: 4, cancel: 0, reset: 0, status: 0, marker: 0 });
 
   function requestUserData() {
