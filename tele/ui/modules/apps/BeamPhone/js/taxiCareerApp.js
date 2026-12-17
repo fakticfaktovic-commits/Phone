@@ -205,7 +205,7 @@
     if (!career) { console.error('[BeamPhone] taxiCareer core is unavailable'); return; }
     core.addI18n(I18N);
     view = core.addView('career', html(), 'open-career');
-    towView = core.addView('tow', towHtml(), 'open-tow');\n    towView = core.addView('tow', towHtml(), 'open-tow');
+    towView = core.addView('tow', towHtml(), 'open-tow');
     if (!view) return;
     wire();
     wireTow();
