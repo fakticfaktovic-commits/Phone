@@ -16,6 +16,8 @@ local clock = 0
 local lastCarId = nil
 local ignoreResetUntil = 0
 local repairJob = nil
+local damagePoll = 0
+local damageCache = { vehicleId = nil, parts = 0, energy = 0 }
 
 local function emit(t) pcall(function() guihooks.trigger('beamPhoneWorld', t) end) end
 local function num(v, d) v = tonumber(v); if v == nil or v ~= v then return d end return v end
@@ -35,7 +37,16 @@ end
 
 -- the car the player is in, or the last car they were in while walking
 local function carVeh()
+  damagePoll = damagePoll + dtReal
   local v = playerVeh()
+  if v and not isWalker(v) and damagePoll >= 0.75 then
+    damagePoll = 0
+    local vid = nil; pcall(function() vid = v:getID() end)
+    if vid then
+      local cmd = "local n=0; local ok,d=pcall(function() return beamstate.getPartDamageData() end); if ok and type(d)=='table' then for _ in pairs(d) do n=n+1 end end; local e=tonumber(beamstate.damage) or 0; obj:queueGameEngineLua(string.format('extensions.beamphone_world.onDamageSummary(%d,%d,%.3f)', obj:getID(),n,e))"
+      pcall(function() v:queueLuaCommand(cmd) end)
+    end
+  end
   if v and not isWalker(v) then pcall(function() lastCarId = v:getID() end); return v, false end
   if lastCarId then
     local ok, cv = pcall(function() return be:getObjectByID(lastCarId) end)
@@ -444,7 +455,7 @@ M.repairScan = function()
   for i = 1, math.min(5, #list) do
     top[i] = { id = list[i].id, x = list[i].x, y = list[i].y, z = list[i].z, d = list[i].d, name = list[i].name or ('Мастерская #' .. tostring(list[i].id)), fallback = (#stations.repair == #stations.gas and #scan.repair == 0) }
   end
-  emit({ type = 'repairPoints', scanning = false, list = top })
+  emit({ type = 'repairPoints', scanning = false, list = top, damageParts = damageCache.parts, damageEnergy = damageCache.energy })
 end
 
 M.towRepair = function(pointId, waitSeconds)
@@ -591,13 +602,23 @@ M.repair = function()
 end
 
 -- Observe the standard vehicle reset/recover action. This post-reset hook bills it; it cannot cancel it.
+M.onDamageSummary = function(vehicleId, parts, energy)
+  local v = playerVeh()
+  local currentId = nil; if v then pcall(function() currentId = v:getID() end) end
+  if currentId and tonumber(vehicleId) == tonumber(currentId) then
+    damageCache.vehicleId = currentId
+    damageCache.parts = math.max(0, math.min(200, num(parts, 0)))
+    damageCache.energy = math.max(0, num(energy, 0))
+  end
+end
+
 M.onVehicleResetted = function(vehicleId)
   if clock < ignoreResetUntil then return end
   local v = playerVeh()
   if not v then return end
   local currentId = nil; pcall(function() currentId = v:getID() end)
   if currentId and tonumber(vehicleId) == tonumber(currentId) then
-    emit({ type = 'careerExternalReset', vehicleId = currentId })
+    emit({ type = 'careerExternalReset', vehicleId = currentId, damageParts = damageCache.parts, damageEnergy = damageCache.energy })
   end
 end
 
