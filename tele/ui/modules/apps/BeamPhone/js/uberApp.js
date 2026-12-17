@@ -568,7 +568,8 @@
       career.recordTrip({
         distanceMeters: Math.round(d.dist || o.trip || 0),
         xp: 25,
-        reputation: stars - 3
+        reputation: stars - 3,
+        earningsMinor: total
       });
     }
     W().accrueTax(total);
