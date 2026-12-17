@@ -36,3 +36,11 @@
 .tc-next { margin: 13px 0 4px; padding: 15px 16px; border-radius: 17px; background: rgba(25,65,68,.55); }
 .tc-next b { font-size: 13px; color: #8fe0d4; }
 .tc-next p { margin: 6px 0 0; color: rgba(235,245,248,.64); font-size: 12px; line-height: 1.45; }
+
+
+/* Career showroom / developer tools */
+.tc-debug { border: 1px dashed rgba(255, 190, 70, .45); }
+.tc-debug-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 9px 0; }
+.tc-debug button { flex: 1 1 105px; min-height: 34px; padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.07); color: inherit; font: inherit; }
+.tc-debug button:active { transform: scale(.98); }
+.tc-section .tc-stat button { flex: 0 0 auto; padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.08); color: inherit; font: inherit; }
