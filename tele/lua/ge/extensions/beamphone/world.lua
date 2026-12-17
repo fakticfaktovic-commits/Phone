@@ -37,16 +37,9 @@ end
 
 -- the car the player is in, or the last car they were in while walking
 local function carVeh()
-  damagePoll = damagePoll + dtReal
+  -- Keep this accessor side-effect free: it is called by UI requests outside
+  -- onUpdate, where dtReal is not in scope and may be nil.
   local v = playerVeh()
-  if v and not isWalker(v) and damagePoll >= 0.75 then
-    damagePoll = 0
-    local vid = nil; pcall(function() vid = v:getID() end)
-    if vid then
-      local cmd = "local n=0; local ok,d=pcall(function() return beamstate.getPartDamageData() end); if ok and type(d)=='table' then for _ in pairs(d) do n=n+1 end end; local e=tonumber(beamstate.damage) or 0; obj:queueGameEngineLua(string.format('extensions.beamphone_world.onDamageSummary(%d,%d,%.3f)', obj:getID(),n,e))"
-      pcall(function() v:queueLuaCommand(cmd) end)
-    end
-  end
   if v and not isWalker(v) then pcall(function() lastCarId = v:getID() end); return v, false end
   if lastCarId then
     local ok, cv = pcall(function() return be:getObjectByID(lastCarId) end)
@@ -304,29 +297,43 @@ M.careerSpawn = function(id, playerLevel, spawnMode)
   if not item then emit({ type = 'careerSpawn', ok = false, id = num(id, -1), reason = 'unavailable' }); return end
   playerLevel = num(playerLevel, 1)
   if playerLevel < (item.unlockLevel or 1) then emit({ type = 'careerSpawn', ok = false, id = item.id, reason = 'level_locked', requiredLevel = item.unlockLevel or 1 }); return end
-  local ok, spawned = pcall(function()
-    return core_vehicles.spawnNewVehicle(item.model, item.config and item.config ~= '' and { config = item.config } or {})
+
+  local options = item.config and item.config ~= '' and { config = item.config } or {}
+  local veh = nil
+  local ok, err = pcall(function()
+    if num(spawnMode, 0) == 1 then
+      -- "Nearby" must create a second vehicle and leave the current one alone.
+      veh = core_vehicles.spawnNewVehicle(item.model, options)
+    else
+      -- "Replace current" must use BeamNG's replacement API, not spawn+enter.
+      -- Passing the current object explicitly prevents the new vehicle from
+      -- being placed beside the old one.
+      local target = playerVeh()
+      if not target or isWalker(target) then
+        target = nil
+        if lastCarId then pcall(function() target = be:getObjectByID(lastCarId) end) end
+      end
+      if core_vehicles and core_vehicles.replaceVehicle then
+        veh = core_vehicles.replaceVehicle(item.model, options, target, false)
+      else
+        error('replace_api_unavailable')
+      end
+    end
   end)
-  if not ok or not spawned then
-    emit({ type = 'careerSpawn', ok = false, id = item.id, reason = 'spawn_failed' })
+  if not ok or not veh then
+    log('E', 'beamphone', 'careerSpawn failed: ' .. tostring(err or 'no_vehicle_returned'))
+    emit({ type = 'careerSpawn', ok = false, id = item.id, reason = num(spawnMode, 0) == 1 and 'spawn_failed' or 'replace_failed' })
     return
   end
-  local veh = spawned
-  if type(spawned) == 'number' then
-    pcall(function() veh = be:getObjectByID(spawned) end)
-  end
-  if not veh then
-    emit({ type = 'careerSpawn', ok = false, id = item.id, reason = 'no_vehicle_object' })
-    return
-  end
-  local entered = true
-  if num(spawnMode, 0) ~= 1 then entered = pcall(function() be:enterVehicle(0, veh) end) end
-  if not entered then
-    emit({ type = 'careerSpawn', ok = false, id = item.id, reason = 'enter_failed' })
-    return
-  end
+
   local vid = nil
-  pcall(function() vid = veh:getID(); lastCarId = vid end)
+  if type(veh) == 'number' then
+    vid = veh
+    pcall(function() veh = be:getObjectByID(vid) end)
+  else
+    pcall(function() vid = veh:getID() end)
+  end
+  if vid then lastCarId = vid end
   emit({ type = 'careerSpawn', ok = true, id = item.id, model = item.model, vehicleId = vid, spawnMode = num(spawnMode, 0) })
 end
 
@@ -677,6 +684,7 @@ M.onUpdate = function(dtReal, dtSim)
   local v = playerVeh()
   if not v then return end
   if not isWalker(v) then
+    pcall(function() lastCarId = v:getID() end)
     damagePoll = damagePoll + dtReal
     if damagePoll >= 0.75 then
       damagePoll = 0
