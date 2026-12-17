@@ -222,12 +222,44 @@ end
 -- The UI sends only a numeric catalog index. Model IDs are fixed here and checked against
 -- the game's own vehicle database before they can be spawned.
 local CAREER_CATALOG = {
-  { id = 1, model = 'covet', name = 'Ibishu Covet', price = 1800 },
-  { id = 2, model = 'pessima', name = 'Ibishu Pessima', price = 4200 },
-  { id = 3, model = 'sunburst', name = 'Hirochi Sunburst', price = 12500 },
-  { id = 4, model = 'pickup', name = 'Gavril D-Series', price = 16000 },
-  { id = 5, model = 'roamer', name = 'Gavril Roamer', price = 22000 },
-  { id = 6, model = 'etk800', name = 'ETK 800-Series', price = 35000 }
+  -- Imported modded vehicles detected in the user's installed BeamNG library.
+  -- Prices are RUB. 1,020 RUB is the intentionally wrecked project-car offer.
+  { id = 101, model = 'pyatnar', config = 'vehicles/pyatnar/Razbita.pc', name = 'ВАЗ-2115 «Разбитая»', priceRub = 1020, condition = 5, category = 'Дешёвые' },
+  { id = 102, model = 'vestayar', name = 'Lada Vesta', priceRub = 720000, condition = 82, category = 'Российские' },
+  { id = 103, model = 'solaaris', name = 'Hyundai Solaris', priceRub = 650000, condition = 80, category = 'Российские' },
+  { id = 104, model = 'w211mb', name = 'Mercedes-Benz E-Class W211', priceRub = 390000, condition = 72, category = 'Иномарки' },
+  { id = 105, model = 'G20_Domestic', name = 'BMW 3-Series G20', priceRub = 2350000, condition = 92, category = 'Премиум' },
+  { id = 106, model = 'audib9', name = 'Audi A5 / S5 B9', priceRub = 1850000, condition = 88, category = 'Премиум' },
+  { id = 107, model = 'arq_rs3', name = 'Audi RS3 Sedan', priceRub = 2950000, condition = 91, category = 'Премиум' },
+  { id = 108, model = 'rs5menu', name = 'Audi RS5', priceRub = 2450000, condition = 86, category = 'Премиум' },
+  { id = 109, model = 'rs6c8law', name = 'Audi RS6 Avant', priceRub = 5900000, condition = 95, category = 'Премиум' },
+  { id = 110, model = 'fusion17', name = 'Ford Fusion 2017', priceRub = 950000, condition = 84, category = 'Иномарки' },
+  { id = 111, model = 's550', name = 'Ford Mustang Shelby GT500', priceRub = 5600000, condition = 94, category = 'Премиум' },
+  { id = 112, model = 'infcamarov3', name = 'Chevrolet Camaro', priceRub = 3100000, condition = 90, category = 'Премиум' },
+  { id = 113, model = 'sw221', name = 'Mercedes-Benz S-Class W221', priceRub = 1250000, condition = 75, category = 'Премиум' },
+  { id = 114, model = 'Mercedes Benz W223 2022 TwiXeR', name = 'Mercedes-Benz S-Class W223', priceRub = 7800000, condition = 96, category = 'Премиум' },
+  { id = 115, model = 'beammods_992', name = 'Porsche 911 (992)', priceRub = 8900000, condition = 96, category = 'Премиум' },
+  { id = 116, model = 'VWG8', name = 'Volkswagen Golf VIII', priceRub = 1750000, condition = 89, category = 'Иномарки' },
+  { id = 117, model = 'volvos90', name = 'Volvo S90', priceRub = 2200000, condition = 88, category = 'Иномарки' },
+  { id = 118, model = 'bsm_cayenne', name = 'Porsche Cayenne Turbo Electric', priceRub = 9600000, condition = 97, category = 'Премиум' },
+  { id = 119, model = 'bsm_lc250', name = 'Toyota Land Cruiser 250', priceRub = 7200000, condition = 96, category = 'Внедорожники' },
+  { id = 120, model = 'GMCFN', name = 'GMC Sierra 2500 HD', priceRub = 4600000, condition = 88, category = 'Пикапы' },
+  { id = 121, model = '1977_f250', name = 'Ford F-250', priceRub = 2100000, condition = 76, category = 'Пикапы' },
+  { id = 122, model = '2021gmcsierra', name = 'GMC Sierra', priceRub = 3900000, condition = 89, category = 'Пикапы' },
+  { id = 123, model = 'yuko23_spd', name = 'GMC Yukon', priceRub = 4800000, condition = 92, category = 'Внедорожники' },
+  { id = 124, model = 'gelik63', name = 'Mercedes-AMG G 63', priceRub = 8500000, condition = 94, category = 'Внедорожники' },
+  { id = 125, model = 'EscaladeMon', name = 'Cadillac Escalade', priceRub = 5100000, condition = 90, category = 'Внедорожники' },
+  { id = 126, model = 'PGP_tahoe', name = 'Chevrolet Tahoe GMT400', priceRub = 950000, condition = 65, category = 'Внедорожники' },
+  { id = 127, model = 'inframtow', name = 'Ram 3500 Flatbed', priceRub = 3200000, condition = 84, category = 'Пикапы' },
+  { id = 128, model = 'topkick_tonymodz', name = 'GMC TopKick / Kodiak', priceRub = 2800000, condition = 82, category = 'Грузовые' },
+  { id = 129, model = '2021gmcsierra', name = 'GMC Sierra Work Truck', priceRub = 2450000, condition = 72, category = 'Пикапы' },
+  -- Stock vehicles retained only as a fallback if no modded vehicle is installed.
+  { id = 1, model = 'covet', name = 'Ibishu Covet', priceRub = 95000, condition = 80, category = 'Штатные' },
+  { id = 2, model = 'pessima', name = 'Ibishu Pessima', priceRub = 180000, condition = 82, category = 'Штатные' },
+  { id = 3, model = 'sunburst', name = 'Hirochi Sunburst', priceRub = 520000, condition = 88, category = 'Штатные' },
+  { id = 4, model = 'pickup', name = 'Gavril D-Series', priceRub = 650000, condition = 85, category = 'Штатные' },
+  { id = 5, model = 'roamer', name = 'Gavril Roamer', priceRub = 480000, condition = 80, category = 'Штатные' },
+  { id = 6, model = 'etk800', name = 'ETK 800-Series', priceRub = 780000, condition = 90, category = 'Штатные' }
 }
 
 local function careerEntry(id)
@@ -257,7 +289,7 @@ M.careerSpawn = function(id)
   local item = careerEntry(id)
   if not item then emit({ type = 'careerSpawn', ok = false, id = num(id, -1), reason = 'unavailable' }); return end
   local ok, spawned = pcall(function()
-    return core_vehicles.spawnNewVehicle(item.model, {})
+    return core_vehicles.spawnNewVehicle(item.model, item.config and item.config ~= '' and { config = item.config } or {})
   end)
   if not ok or not spawned then
     emit({ type = 'careerSpawn', ok = false, id = item.id, reason = 'spawn_failed' })
