@@ -69,6 +69,7 @@
       skillRow('tcDriving', s.skills.driving) + skillRow('tcService', s.skills.customerService) +
       skillRow('tcNavigation', s.skills.navigation) + skillRow('tcMechanic', s.skills.mechanic) + '</section>' +
       '<section class="tc-section"><h3>Гараж</h3>' +
+      (s.repairDebtMinor > 0 ? '<p class="tc-debt">Долг за ремонт: ' + window.BeamPhone.profile.fmt(s.repairDebtMinor) + ' · 30% заработка уходит на погашение.</p>' : '') +
       (s.ownedVehicles.length ? s.ownedVehicles.map(function (v) {
         return '<div class="tc-stat" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0"><div><b>' + esc(v.name) + '</b><small style="display:block;opacity:.65">' + (s.activeVehicleId === v.id ? 'Активный автомобиль' : 'В автопарке') + '</small></div><button type="button" data-tc-action="spawn" data-id="' + esc(v.id) + '">Вывести</button>' +
           (s.activeVehicleId === v.id ? '' : '<button type="button" data-tc-action="active" data-id="' + esc(v.id) + '">Выбрать</button>') + '</div>';
@@ -117,8 +118,8 @@
           if (!bought.ok) window.BeamPhone.world.notify('bank', 'Покупка автомобиля', bought.error === 'insufficient_funds' ? 'Недостаточно денег на счёте.' : (bought.error === 'level_locked' ? 'Автомобиль откроется на уровне ' + bought.requiredLevel + '.' : 'Не удалось начать покупку.'));
           render();
         }
-      } else if (action === 'spawn') {
-        career.spawnOwnedVehicle(btn.getAttribute('data-id'));
+      } else if (action === 'spawn-nearby' || action === 'spawn-replace') {
+        career.spawnOwnedVehicle(btn.getAttribute('data-id'), action === 'spawn-nearby' ? 'nearby' : 'replace');
       } else if (action === 'active') {
         career.setActiveVehicle(btn.getAttribute('data-id'));
         render();
