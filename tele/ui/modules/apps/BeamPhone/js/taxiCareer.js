@@ -235,10 +235,10 @@
     if (!entry || !entry.id || !entry.price || !bank || !bank.isRegistered || !bank.isRegistered()) {
       return { ok: false, error: 'bank_or_vehicle_unavailable' };
     }
-    var priceMinor = profile.fromUsd(Number(entry.price));
+    var priceMinor = profile.fromUsd(Number(entry.priceRub || 0) / 90);
     var took = bank.debit(priceMinor, 'career', 'Покупка автомобиля: ' + String(entry.name || entry.model), false);
     if (!took) return { ok: false, error: 'insufficient_funds' };
-    purchasePending = { catalogId: Number(entry.id), paidMinor: took, name: String(entry.name || entry.model || 'Автомобиль'), modelId: String(entry.model || '') };
+    purchasePending = { catalogId: Number(entry.id), paidMinor: took, name: String(entry.name || entry.model || 'Автомобиль'), modelId: String(entry.model || ''), config: String(entry.config || ''), condition: Number(entry.condition || 100) };
     if (!window.BeamPhone.bridge || !window.BeamPhone.bridge.world) {
       bank.credit(took, 'career', 'Возврат за несостоявшуюся покупку', null);
       purchasePending = null;
@@ -314,13 +314,35 @@
     var added = addOwnedVehicle({
       id: window.BeamPhone.profile.uid('car'),
       modelId: pending.modelId,
+      config: pending.config,
       name: pending.name,
       purchasePriceMinor: pending.paidMinor,
-      condition: 100,
+      condition: pending.condition,
       fuel: 100
     });
     if (!added.ok && bank && bank.credit) bank.credit(pending.paidMinor, 'career', 'Возврат за несостоявшуюся покупку', null);
     notify();
+  }
+
+  function debugGrantRub(rub) {
+    var bank = window.BeamPhone.bank, profile = window.BeamPhone.profile;
+    rub = Math.max(0, Math.min(1000000000, Math.floor(Number(rub) || 0)));
+    if (!rub || !bank || !bank.isRegistered || !bank.isRegistered()) return { ok: false, error: 'bank_unavailable' };
+    var minor = profile.fromUsd(rub / 90);
+    var ok = bank.credit(minor, 'career_debug', 'DEBUG: начисление ' + rub + ' ₽');
+    return { ok: !!ok, rub: rub, minor: minor };
+  }
+  function debugAddXp(amount) { return addExperience(amount); }
+  function debugAddRep(amount) { return { ok: addReputation(amount) !== false, reputation: getState().reputation }; }
+  function debugTrip() { return recordTrip({ distanceMeters: 12000, earningsMinor: 0, xp: 25, reputation: 1 }); }
+  function debugResetProgress() {
+    var s = getState();
+    if (s.status !== 'active') return { ok: false, error: 'career_not_started' };
+    s.xp = 0; s.level = 1; s.reputation = 50;
+    s.skills = { driving: 0, customerService: 0, navigation: 0, mechanic: 0 };
+    s.stats = { completedTrips: 0, cancelledTrips: 0, distanceMeters: 0, grossEarningsMinor: 0 };
+    save(s);
+    return { ok: true };
   }
 
   function reset() {
@@ -340,6 +362,11 @@
     addOwnedVehicle: addOwnedVehicle,
     purchaseVehicle: purchaseVehicle,
     repairActiveVehicle: repairActiveVehicle,
+    debugGrantRub: debugGrantRub,
+    debugAddXp: debugAddXp,
+    debugAddRep: debugAddRep,
+    debugTrip: debugTrip,
+    debugResetProgress: debugResetProgress,
     spawnOwnedVehicle: spawnOwnedVehicle,
     setActiveVehicle: setActiveVehicle,
     removeOwnedVehicle: removeOwnedVehicle,
