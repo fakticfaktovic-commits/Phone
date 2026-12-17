@@ -260,11 +260,12 @@
     return { ok: true, pending: true, priceMinor: priceMinor };
   }
 
-  function repairCostFor(vehicle, profile) {
+  function repairCostFor(vehicle, profile, damageParts, damageEnergy) {
     var base = profile.fromUsd(500 / 90);
     var paid = Math.max(0, Number(vehicle && vehicle.purchasePriceMinor) || 0);
     var condition = Math.max(0, Math.min(100, Number(vehicle && vehicle.condition) || 50));
-    var damageFactor = Math.max(0.20, (100 - condition) / 100);
+    var parts = Math.max(0, Number(damageParts) || 0);
+    var damageFactor = parts > 0 ? Math.min(0.90, 0.20 + parts * 0.06 + Math.min(0.20, Math.max(0, Number(damageEnergy) || 0) / 1000000)) : Math.max(0.20, (100 - condition) / 100);
     return Math.max(base, Math.floor(paid * damageFactor * 0.45) + base);
   }
 
@@ -312,7 +313,8 @@
     if (!point) return { ok: false, error: 'repair_point_unavailable' };
     if (!window.BeamPhone.bridge || !window.BeamPhone.bridge.world) return { ok: false, error: 'bridge_unavailable' };
     var towRub = 500 + Math.max(0, Number(point.d) || 0) / 1000 * 35;
-    var totalCost = repairCostFor(vehicle, window.BeamPhone.profile) + window.BeamPhone.profile.fromUsd(towRub / 90);
+    var damage = window.BeamPhone.taxiDamageSnapshot || {};
+    var totalCost = repairCostFor(vehicle, window.BeamPhone.profile, damage.parts, damage.energy) + window.BeamPhone.profile.fromUsd(towRub / 90);
     var charge = chargeRepair(totalCost, 'Эвакуация и ремонт автомобиля');
     if (!charge.ok) return charge;
     repairPending = { vehicleId: s.activeVehicleId, paidMinor: charge.paidMinor, loanPrincipalMinor: charge.loanPrincipalMinor, pointId: Number(pointId), totalCost: totalCost };
@@ -353,6 +355,7 @@
     if (!event) return;
     if (event.type === 'repairPoints') {
       window.BeamPhone.taxiRepairPoints = Array.isArray(event.list) ? event.list : [];
+      window.BeamPhone.taxiDamageSnapshot = { parts: Number(event.damageParts) || 0, energy: Number(event.damageEnergy) || 0 };
       window.BeamPhone.taxiRepairPointsScanning = !!event.scanning;
       notify();
       return;
@@ -385,7 +388,7 @@
       var resetState = getState(), resetVehicle = null;
       if (resetState.status === 'active' && resetState.activeVehicleId) {
         for (var ex = 0; ex < resetState.ownedVehicles.length; ex++) if (resetState.ownedVehicles[ex].id === resetState.activeVehicleId) resetVehicle = resetState.ownedVehicles[ex];
-        var resetCost = repairCostFor(resetVehicle, window.BeamPhone.profile);
+        var resetCost = repairCostFor(resetVehicle, window.BeamPhone.profile, event.damageParts, event.damageEnergy);
         var resetCharge = chargeRepair(resetCost, 'Оплата восстановления через игровую клавишу');
         if (resetCharge.ok) window.BeamPhone.world.notify('bank', 'Восстановление автомобиля', 'Списано за ремонт: ' + window.BeamPhone.profile.fmt(resetCost) + (resetCharge.loanPrincipalMinor ? '. Оформлена дорогая рассрочка.' : '.'));
         else window.BeamPhone.world.notify('bank', 'Восстановление автомобиля', 'Не удалось списать оплату за восстановление: ' + resetCharge.error);
