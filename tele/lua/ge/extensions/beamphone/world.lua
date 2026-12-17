@@ -218,6 +218,69 @@ M.vehicleInfo = function()
   emit(out)
 end
 
+-- ------------------------------------------------------------------ taxi career vehicle catalog / real spawn
+-- The UI sends only a numeric catalog index. Model IDs are fixed here and checked against
+-- the game's own vehicle database before they can be spawned.
+local CAREER_CATALOG = {
+  { id = 1, model = 'covet', name = 'Ibishu Covet', price = 1800 },
+  { id = 2, model = 'pessima', name = 'Ibishu Pessima', price = 4200 },
+  { id = 3, model = 'sunburst', name = 'Hirochi Sunburst', price = 12500 },
+  { id = 4, model = 'pickup', name = 'Gavril D-Series', price = 16000 },
+  { id = 5, model = 'roamer', name = 'Gavril Roamer', price = 22000 },
+  { id = 6, model = 'etk800', name = 'ETK 800-Series', price = 35000 }
+}
+
+local function careerEntry(id)
+  id = num(id, -1)
+  for _, item in ipairs(CAREER_CATALOG) do
+    if item.id == id then
+      local exists = false
+      pcall(function() exists = type(core_vehicles.getModel(item.model)) == 'table' end)
+      if exists then return item end
+      return nil
+    end
+  end
+  return nil
+end
+
+M.careerCatalog = function()
+  local list = {}
+  for _, item in ipairs(CAREER_CATALOG) do
+    if careerEntry(item.id) then
+      list[#list + 1] = { id = item.id, model = item.model, name = item.name, price = item.price }
+    end
+  end
+  emit({ type = 'careerCatalog', list = list })
+end
+
+M.careerSpawn = function(id)
+  local item = careerEntry(id)
+  if not item then emit({ type = 'careerSpawn', ok = false, id = num(id, -1), reason = 'unavailable' }); return end
+  local ok, spawned = pcall(function()
+    return core_vehicles.spawnNewVehicle(item.model, {})
+  end)
+  if not ok or not spawned then
+    emit({ type = 'careerSpawn', ok = false, id = item.id, reason = 'spawn_failed' })
+    return
+  end
+  local veh = spawned
+  if type(spawned) == 'number' then
+    pcall(function() veh = be:getObjectByID(spawned) end)
+  end
+  if not veh then
+    emit({ type = 'careerSpawn', ok = false, id = item.id, reason = 'no_vehicle_object' })
+    return
+  end
+  local entered = pcall(function() be:enterVehicle(0, veh) end)
+  if not entered then
+    emit({ type = 'careerSpawn', ok = false, id = item.id, reason = 'enter_failed' })
+    return
+  end
+  local vid = nil
+  pcall(function() vid = veh:getID(); lastCarId = vid end)
+  emit({ type = 'careerSpawn', ok = true, id = item.id, model = item.model, vehicleId = vid })
+end
+
 -- ------------------------------------------------------------------ stations (gas + charging)
 -- Found among the level's static objects: a pump / charger shape or an object named like one. Every provider is optional.
 local GAS_WORDS = { 'gas_station', 'gasstation', 'gas_pump', 'gaspump', 'fuel_pump', 'fuelpump', 'fuel_station', 'fuelstation', 'petrol', 'gasoline', 'gas_canopy', 'pump_island' }
