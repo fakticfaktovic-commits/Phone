@@ -15,6 +15,7 @@ local M = {}
 local clock = 0
 local lastCarId = nil
 local ignoreResetUntil = 0
+local repairJob = nil
 
 local function emit(t) pcall(function() guihooks.trigger('beamPhoneWorld', t) end) end
 local function num(v, d) v = tonumber(v); if v == nil or v ~= v then return d end return v end
@@ -350,7 +351,7 @@ local function cluster(points)
 end
 
 local function startScan()
-  scan = { names = {}, i = 1, gas = {}, ev = {}, done = false }
+  scan = { names = {}, i = 1, gas = {}, ev = {}, repair = {}, done = false }
   pcall(function() scan.names = scenetree.findClassObjects('TSStatic') or {} end)
   -- facilities provider (freeroam levels), best effort
   pcall(function()
@@ -359,6 +360,18 @@ local function startScan()
         local p = f.pos or f.center
         if not p and type(f.doors) == 'table' and f.doors[1] then p = f.doors[1].pos or f.doors[1] end
         if p and p.x then scan.gas[#scan.gas + 1] = { x = p.x, y = p.y, z = p.z or 0 } end
+      end
+    end
+  end)
+  -- Garages are the preferred tow/repair destinations. Provider names vary by level, so all lookups are optional.
+  pcall(function()
+    if freeroam_facilities and freeroam_facilities.getFacilitiesByType then
+      for _, kind in ipairs({ 'garage', 'repairShop', 'service' }) do
+        for _, f in pairs(freeroam_facilities.getFacilitiesByType(kind) or {}) do
+          local p = f.pos or f.center or f.position
+          if not p and type(f.doors) == 'table' and f.doors[1] then p = f.doors[1].pos or f.doors[1] end
+          if p and p.x then scan.repair[#scan.repair + 1] = { x = p.x, y = p.y, z = p.z or 0, name = tostring(f.name or 'Мастерская') } end
+        end
       end
     end
   end)
@@ -379,17 +392,19 @@ local function scanStep()
       local str = shape .. ' ' .. name
       local isGas = hasWord(str, GAS_WORDS)
       local isEv = (not isGas) and hasWord(str, EV_WORDS)
-      if isGas or isEv then
+      local isRepair = hasWord(str, { 'repair', 'workshop', 'mechanic', 'garage', 'service' })
+      if isGas or isEv or isRepair then
         local p = o:getPosition()
-        local rec = { x = p.x, y = p.y, z = p.z }
-        if isGas then scan.gas[#scan.gas + 1] = rec else scan.ev[#scan.ev + 1] = rec end
+        local rec = { x = p.x, y = p.y, z = p.z, name = tostring(nm) }
+        if isGas then scan.gas[#scan.gas + 1] = rec elseif isEv then scan.ev[#scan.ev + 1] = rec elseif isRepair then scan.repair[#scan.repair + 1] = rec end
       end
     end)
   end
   if scan.i > #scan.names then
     scan.done = true
-    stations = { gas = cluster(scan.gas), ev = cluster(scan.ev) }
-    emit({ type = 'scanned', gas = #stations.gas, ev = #stations.ev })
+    stations = { gas = cluster(scan.gas), ev = cluster(scan.ev), repair = cluster(scan.repair) }
+    if #stations.repair == 0 then stations.repair = stations.gas end
+    emit({ type = 'scanned', gas = #stations.gas, ev = #stations.ev, repair = #stations.repair })
   end
 end
 
@@ -400,7 +415,7 @@ local function nearestList(kind)
   local me = playerVeh()
   if not me or not stations then return {} end
   local p = me:getPosition()
-  local list = stations[kind == 2 and 'ev' or 'gas'] or {}
+  local list = stations[kind == 2 and 'ev' or (kind == 3 and 'repair' or 'gas')] or {}
   local out = {}
   for _, c in ipairs(list) do
     local dx, dy = c.x - p.x, c.y - p.y
@@ -419,6 +434,34 @@ M.fuelScan = function(kind)
   local top = {}
   for i = 1, math.min(3, #l) do top[i] = l[i] end
   emit({ type = 'stations', kind = kind, scanning = false, total = #l, at = (l[1] and l[1].d <= 32) or false, list = top })
+end
+
+M.repairScan = function()
+  if not scan then startScan() end
+  if not scan.done then emit({ type = 'repairPoints', scanning = true, list = {} }); return end
+  local list = nearestList(3)
+  local top = {}
+  for i = 1, math.min(5, #list) do
+    top[i] = { id = list[i].id, x = list[i].x, y = list[i].y, z = list[i].z, d = list[i].d, name = list[i].name or ('Мастерская #' .. tostring(list[i].id)), fallback = (#stations.repair == #stations.gas and #scan.repair == 0) }
+  end
+  emit({ type = 'repairPoints', scanning = false, list = top })
+end
+
+M.towRepair = function(pointId, waitSeconds)
+  local v = playerVeh()
+  if not v or isWalker(v) then emit({ type = 'repairTowStarted', ok = false, reason = 'no_vehicle' }); return end
+  local list = nearestList(3)
+  local point = nil
+  for _, p in ipairs(list) do if p.id == num(pointId, -1) then point = p; break end end
+  if not point then emit({ type = 'repairTowStarted', ok = false, reason = 'point_unavailable' }); return end
+  local moved = pcall(function()
+    local rot = v:getRotation()
+    v:setPositionRotation(vec3(point.x, point.y, point.z + 1.5), rot)
+  end)
+  if not moved then emit({ type = 'repairTowStarted', ok = false, reason = 'tow_failed' }); return end
+  local vid = nil; pcall(function() vid = v:getID() end)
+  repairJob = { vehicleId = vid, remaining = math.max(10, math.min(90, num(waitSeconds, 25))) }
+  emit({ type = 'repairTowStarted', ok = true, waitSeconds = repairJob.remaining, distance = point.d, pointId = point.id })
 end
 
 M.fuelRoute = function(kind, id)
@@ -563,6 +606,20 @@ M.onUpdate = function(dtReal, dtSim)
   dtReal = num(dtReal, 0)
   clock = clock + dtReal
   scanStep()
+  if repairJob then
+    repairJob.remaining = repairJob.remaining - math.max(0, dtReal)
+    if repairJob.remaining <= 0 then
+      local target = repairJob.vehicleId and be:getObjectByID(repairJob.vehicleId) or playerVeh()
+      repairJob = nil
+      if target then
+        ignoreResetUntil = clock + 4
+        local ok = pcall(function() target:queueLuaCommand('obj:requestReset(RESET_PHYSICS)'); target:resetBrokenFlexMesh() end)
+        emit({ type = 'repairJobDone', ok = ok })
+      else
+        emit({ type = 'repairJobDone', ok = false })
+      end
+    end
+  end
   local v = playerVeh()
   if not v then return end
 
@@ -597,7 +654,7 @@ M.onUpdate = function(dtReal, dtSim)
 end
 
 M.onClientEndMission = function()
-  cams = nil; camCool = {}; scan = nil; stations = nil; sel = nil; lastCarId = nil
+  cams = nil; camCool = {}; scan = nil; stations = nil; sel = nil; lastCarId = nil; repairJob = nil
   emit({ type = 'reset' })
 end
 
