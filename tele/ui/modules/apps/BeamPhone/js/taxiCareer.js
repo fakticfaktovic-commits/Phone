@@ -1,0 +1,236 @@
+// BeamPhone Taxi Career Core
+// Separate career progression data stored through the existing userdata.js layer.
+// This module deliberately does not alter Uber payouts, bank balances, vehicle spawning,
+// or EarthNG routing. Those integrations will be added only after this data layer is tested.
+(function () {
+  'use strict';
+
+  window.BeamPhone = window.BeamPhone || {};
+
+  var KEY = 'taxiCareer';
+  var SCHEMA_VERSION = 1;
+  var listeners = [];
+
+  function ud() { return window.BeamPhone.userData; }
+  function now() { return Date.now(); }
+  function isObject(value) { return !!value && typeof value === 'object' && !Array.isArray(value); }
+  function number(value, fallback, min, max) {
+    var n = Number(value);
+    if (!isFinite(n)) n = fallback;
+    if (n < min) n = min;
+    if (n > max) n = max;
+    return Math.floor(n);
+  }
+  function copy(value) {
+    try { return JSON.parse(JSON.stringify(value)); } catch (e) { return null; }
+  }
+  function blankState() {
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      status: 'not_started',
+      createdAt: 0,
+      updatedAt: now(),
+      xp: 0,
+      level: 1,
+      reputation: 50,
+      ownedVehicles: [],
+      activeVehicleId: null,
+      skills: {
+        driving: 0,
+        customerService: 0,
+        navigation: 0,
+        mechanic: 0
+      },
+      unlockedRegions: [],
+      stats: {
+        completedTrips: 0,
+        cancelledTrips: 0,
+        distanceMeters: 0,
+        grossEarningsMinor: 0
+      }
+    };
+  }
+  function normalize(raw) {
+    var s = isObject(raw) ? raw : blankState();
+    var d = blankState();
+    s.schemaVersion = SCHEMA_VERSION;
+    s.status = s.status === 'active' ? 'active' : 'not_started';
+    s.createdAt = number(s.createdAt, 0, 0, 9007199254740991);
+    s.updatedAt = number(s.updatedAt, now(), 0, 9007199254740991);
+    s.xp = number(s.xp, 0, 0, 2147483647);
+    s.level = levelForXp(s.xp);
+    s.reputation = number(s.reputation, 50, 0, 100);
+    s.ownedVehicles = Array.isArray(s.ownedVehicles) ? s.ownedVehicles.filter(function (v) {
+      return isObject(v) && typeof v.id === 'string' && v.id.length > 0;
+    }) : [];
+    s.activeVehicleId = typeof s.activeVehicleId === 'string' ? s.activeVehicleId : null;
+    if (s.activeVehicleId && !hasVehicle(s, s.activeVehicleId)) s.activeVehicleId = null;
+    s.skills = isObject(s.skills) ? s.skills : d.skills;
+    ['driving', 'customerService', 'navigation', 'mechanic'].forEach(function (key) {
+      s.skills[key] = number(s.skills[key], 0, 0, 100);
+    });
+    s.unlockedRegions = Array.isArray(s.unlockedRegions) ? s.unlockedRegions.filter(function (v) {
+      return typeof v === 'string' && v.length > 0;
+    }) : [];
+    s.stats = isObject(s.stats) ? s.stats : d.stats;
+    ['completedTrips', 'cancelledTrips', 'distanceMeters', 'grossEarningsMinor'].forEach(function (key) {
+      s.stats[key] = number(s.stats[key], 0, 0, 2147483647);
+    });
+    return s;
+  }
+  function rawState() {
+    return ud() ? ud().get(KEY, null) : null;
+  }
+  function getState() {
+    var raw = rawState();
+    return raw ? normalize(raw) : blankState();
+  }
+  function save(state) {
+    if (!ud()) return false;
+    state.updatedAt = now();
+    ud().set(KEY, state);
+    ud().flush();
+    notify();
+    return true;
+  }
+  function notify() {
+    var snapshot = getState();
+    listeners.slice().forEach(function (fn) {
+      try { fn(copy(snapshot)); } catch (e) {}
+    });
+  }
+  function hasVehicle(state, id) {
+    for (var i = 0; i < state.ownedVehicles.length; i++) {
+      if (state.ownedVehicles[i].id === id) return true;
+    }
+    return false;
+  }
+  function levelForXp(xp) {
+    var level = 1;
+    var remaining = Math.max(0, number(xp, 0, 0, 2147483647));
+    while (level < 100 && remaining >= level * 100) {
+      remaining -= level * 100;
+      level++;
+    }
+    return level;
+  }
+  function start(options) {
+    var current = rawState();
+    if (current && current.status === 'active') return { ok: false, error: 'already_started' };
+    var s = blankState();
+    s.status = 'active';
+    s.createdAt = now();
+    if (options && typeof options.regionId === 'string' && options.regionId) {
+      s.unlockedRegions.push(options.regionId);
+    }
+    if (options && typeof options.starterVehicleId === 'string' && options.starterVehicleId) {
+      s.starterVehicleId = options.starterVehicleId;
+    }
+    save(s);
+    return { ok: true, state: copy(s) };
+  }
+  function addExperience(amount) {
+    var s = getState();
+    if (s.status !== 'active') return { ok: false, error: 'career_not_started' };
+    var before = s.level;
+    s.xp = number(s.xp + number(amount, 0, 0, 10000000), 0, 0, 2147483647);
+    s.level = levelForXp(s.xp);
+    save(s);
+    return { ok: true, xp: s.xp, level: s.level, leveledUp: s.level > before };
+  }
+  function addReputation(amount) {
+    var s = getState();
+    if (s.status !== 'active') return false;
+    s.reputation = number(s.reputation + number(amount, 0, -100, 100), 50, 0, 100);
+    save(s);
+    return s.reputation;
+  }
+  function addOwnedVehicle(vehicle) {
+    var s = getState();
+    if (s.status !== 'active') return { ok: false, error: 'career_not_started' };
+    if (!isObject(vehicle) || typeof vehicle.id !== 'string' || !vehicle.id) {
+      return { ok: false, error: 'invalid_vehicle' };
+    }
+    if (hasVehicle(s, vehicle.id)) return { ok: false, error: 'vehicle_exists' };
+    var item = {
+      id: vehicle.id,
+      modelId: typeof vehicle.modelId === 'string' ? vehicle.modelId : '',
+      name: typeof vehicle.name === 'string' ? vehicle.name : '',
+      config: typeof vehicle.config === 'string' ? vehicle.config : '',
+      purchasedAt: number(vehicle.purchasedAt, now(), 0, 9007199254740991),
+      purchasePriceMinor: number(vehicle.purchasePriceMinor, 0, 0, 2147483647),
+      condition: number(vehicle.condition, 100, 0, 100),
+      fuel: number(vehicle.fuel, 100, 0, 100)
+    };
+    s.ownedVehicles.push(item);
+    if (!s.activeVehicleId) s.activeVehicleId = item.id;
+    save(s);
+    return { ok: true, vehicle: copy(item) };
+  }
+  function setActiveVehicle(id) {
+    var s = getState();
+    if (s.status !== 'active') return { ok: false, error: 'career_not_started' };
+    if (!hasVehicle(s, id)) return { ok: false, error: 'vehicle_not_owned' };
+    s.activeVehicleId = id;
+    save(s);
+    return { ok: true, activeVehicleId: id };
+  }
+  function removeOwnedVehicle(id) {
+    var s = getState();
+    if (s.status !== 'active') return { ok: false, error: 'career_not_started' };
+    var found = false;
+    s.ownedVehicles = s.ownedVehicles.filter(function (v) {
+      if (v.id === id) { found = true; return false; }
+      return true;
+    });
+    if (!found) return { ok: false, error: 'vehicle_not_owned' };
+    if (s.activeVehicleId === id) s.activeVehicleId = s.ownedVehicles.length ? s.ownedVehicles[0].id : null;
+    save(s);
+    return { ok: true };
+  }
+  function recordTrip(result) {
+    var s = getState();
+    if (s.status !== 'active') return { ok: false, error: 'career_not_started' };
+    result = isObject(result) ? result : {};
+    s.stats.completedTrips++;
+    s.stats.distanceMeters += number(result.distanceMeters, 0, 0, 100000000);
+    s.stats.grossEarningsMinor += number(result.earningsMinor, 0, 0, 2147483647);
+    s.xp += number(result.xp, 25, 0, 100000);
+    s.level = levelForXp(s.xp);
+    if (result.reputation !== undefined) {
+      s.reputation = number(s.reputation + number(result.reputation, 0, -100, 100), 50, 0, 100);
+    }
+    save(s);
+    return { ok: true, state: copy(s) };
+  }
+  function reset() {
+    if (!ud()) return;
+    ud().set(KEY, undefined);
+    ud().flush();
+    notify();
+  }
+
+  window.BeamPhone.taxiCareer = {
+    schemaVersion: SCHEMA_VERSION,
+    get: function () { return copy(getState()); },
+    isStarted: function () { return getState().status === 'active'; },
+    start: start,
+    addExperience: addExperience,
+    addReputation: addReputation,
+    addOwnedVehicle: addOwnedVehicle,
+    setActiveVehicle: setActiveVehicle,
+    removeOwnedVehicle: removeOwnedVehicle,
+    recordTrip: recordTrip,
+    reset: reset,
+    onChange: function (fn) { if (typeof fn === 'function') listeners.push(fn); }
+  };
+
+  if (window.BeamPhone.profile && window.BeamPhone.profile.onReset) {
+    window.BeamPhone.profile.onReset(reset);
+  }
+  if (ud() && ud().onChange) {
+    ud().onChange(function (key) {
+      if (key === KEY || key === '*') notify();
+    });
+  }
+})();
