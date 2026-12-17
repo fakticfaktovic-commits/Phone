@@ -107,8 +107,8 @@
     var points = window.BeamPhone.taxiRepairPoints || [], scanning = !!window.BeamPhone.taxiRepairPointsScanning;
     var damage = window.BeamPhone.taxiDamageSnapshot || {};
     var factor = Math.min(0.90, 0.20 + Math.max(0, Number(damage.parts) || 0) * 0.06 + Math.min(0.20, Math.max(0, Number(damage.energy) || 0) / 1000000));
-    var repairCost = active ? window.BeamPhone.profile.fromUsd(500 / 90) + Math.floor((Number(active.purchasePriceMinor) || 0) * factor * 0.45) : 0;
-    var body = '<section class="tc-section"><h3>Текущий автомобиль</h3><b>' + esc(active ? active.name : 'Автомобиль не выбран') + '</b><p>' + (active ? ('Состояние: ' + Math.round(Number(active.condition) || 0) + '% · повреждённых узлов: ' + (Number(damage.parts) || 0)) : 'Сначала добавь автомобиль в гараж или выбери его.') + '</p><button type="button" data-tow-action="scan">Найти мастерские и точки эвакуации</button></section>';
+    var repairCost = active ? window.BeamPhone.profile.fromUsd(500 / 90) + Math.floor((Number(active.purchasePriceMinor) || 0) * factor * 0.45) : window.BeamPhone.profile.fromUsd(500 / 90);
+    var body = '<section class="tc-section"><h3>Текущий автомобиль</h3><b>' + esc(active ? active.name : 'Текущий автомобиль (включая стартовую машину)') + '</b><p>' + (active ? ('Состояние: ' + Math.round(Number(active.condition) || 0) + '% · повреждённых узлов: ' + (Number(damage.parts) || 0)) : 'Эвакуатор будет обслуживать машину, на которой ты сейчас ездишь или ездил последней.') + '</p><button type="button" data-tow-action="scan">Найти мастерские и точки эвакуации</button></section>';
     if (s.repairDebtMinor > 0) body += '<section class="tc-section"><b>Долг за ремонт: ' + window.BeamPhone.profile.fmt(s.repairDebtMinor) + '</b><p>30% будущего заработка автоматически направляется на погашение.</p></section>';
     body += '<section class="tc-section"><h3>Куда эвакуировать</h3>';
     if (scanning) body += '<p>Ищем сервисные точки на текущей карте…</p>';
