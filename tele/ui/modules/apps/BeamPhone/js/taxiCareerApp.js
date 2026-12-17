@@ -7,6 +7,7 @@
 
   var I18N = {
     tcTitle: { ru: 'Карьера таксиста', en: 'Taxi career' },
+    tcApp: { ru: 'Карьера', en: 'Career' },
     tcStartTitle: { ru: 'Начни свой путь', en: 'Start your journey' },
     tcStartText: { ru: 'Начни с нуля, выполняй заказы, развивай навыки и постепенно собирай собственный автопарк.', en: 'Start from zero, complete trips, improve your skills and build your own fleet.' },
     tcStart: { ru: 'Начать карьеру', en: 'Start career' },
