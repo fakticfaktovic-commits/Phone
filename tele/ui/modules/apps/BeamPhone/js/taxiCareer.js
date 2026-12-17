@@ -293,18 +293,46 @@
     return { ok: true, paidMinor: paid, loanPrincipalMinor: loanAdded, debtMinor: loanAdded * 3 };
   }
 
-  function repairActiveVehicle() {
-    var s = getState(), profile = window.BeamPhone.profile, vehicle = null;
+  function requestRepairPoints() {
+    var s = getState();
     if (s.status !== 'active' || !s.activeVehicleId) return { ok: false, error: 'no_active_vehicle' };
+    if (!window.BeamPhone.bridge || !window.BeamPhone.bridge.world) return { ok: false, error: 'bridge_unavailable' };
+    window.BeamPhone.bridge.world('repairScan');
+    return { ok: true, pending: true };
+  }
+
+  function repairActiveVehicle() { return requestRepairPoints(); }
+
+  function repairAtPoint(pointId) {
+    var s = getState(), vehicle = null, points = window.BeamPhone.taxiRepairPoints || [];
     if (repairPending) return { ok: false, error: 'repair_pending' };
     for (var i = 0; i < s.ownedVehicles.length; i++) if (s.ownedVehicles[i].id === s.activeVehicleId) vehicle = s.ownedVehicles[i];
+    var point = null;
+    for (var j = 0; j < points.length; j++) if (Number(points[j].id) === Number(pointId)) point = points[j];
+    if (!point) return { ok: false, error: 'repair_point_unavailable' };
     if (!window.BeamPhone.bridge || !window.BeamPhone.bridge.world) return { ok: false, error: 'bridge_unavailable' };
-    var cost = repairCostFor(vehicle, profile);
-    var charge = chargeRepair(cost, 'Ремонт автомобиля в мастерской');
+    var towRub = 500 + Math.max(0, Number(point.d) || 0) / 1000 * 35;
+    var totalCost = repairCostFor(vehicle, window.BeamPhone.profile) + window.BeamPhone.profile.fromUsd(towRub / 90);
+    var charge = chargeRepair(totalCost, 'Эвакуация и ремонт автомобиля');
     if (!charge.ok) return charge;
-    repairPending = { vehicleId: s.activeVehicleId, paidMinor: charge.paidMinor, loanPrincipalMinor: charge.loanPrincipalMinor };
-    window.BeamPhone.bridge.world('repair');
-    return { ok: true, pending: true, costMinor: cost, loanPrincipalMinor: charge.loanPrincipalMinor };
+    repairPending = { vehicleId: s.activeVehicleId, paidMinor: charge.paidMinor, loanPrincipalMinor: charge.loanPrincipalMinor, pointId: Number(pointId), totalCost: totalCost };
+    window.BeamPhone.bridge.world('towRepair', Number(pointId), 25);
+    return { ok: true, pending: true, costMinor: totalCost, loanPrincipalMinor: charge.loanPrincipalMinor };
+  }
+
+  function rollbackRepairPayment(pending, reason) {
+    var bank = window.BeamPhone.bank;
+    if (!pending || !bank || !bank.credit) return;
+    bank.credit(pending.paidMinor, 'career', reason || 'Возврат за несостоявшийся ремонт');
+    if (pending.loanPrincipalMinor > 0 && bank.debit) {
+      var reversed = bank.debit(pending.loanPrincipalMinor, 'career_loan_rollback', 'Отмена кредита за несостоявшийся ремонт', false);
+      if (reversed > 0) {
+        var st = getState();
+        st.repairLoanPrincipalMinor = Math.max(0, st.repairLoanPrincipalMinor - reversed);
+        st.repairDebtMinor = Math.max(0, st.repairDebtMinor - reversed * 3);
+        save(st);
+      }
+    }
   }
 
   function spawnOwnedVehicle(vehicleId, mode) {
@@ -323,6 +351,32 @@
 
   function handleWorldEvent(event) {
     if (!event) return;
+    if (event.type === 'repairPoints') {
+      window.BeamPhone.taxiRepairPoints = Array.isArray(event.list) ? event.list : [];
+      window.BeamPhone.taxiRepairPointsScanning = !!event.scanning;
+      notify();
+      return;
+    }
+    if (event.type === 'repairTowStarted' && repairPending) {
+      if (!event.ok) { var failedTow = repairPending; repairPending = null; rollbackRepairPayment(failedTow, 'Возврат: эвакуация невозможна'); window.BeamPhone.world.notify('bank', 'Эвакуация', 'Не удалось доставить автомобиль в мастерскую. Деньги возвращены.'); }
+      else { window.BeamPhone.world.notify('bank', 'Эвакуация', 'Автомобиль доставлен. Ремонт займёт около ' + Math.ceil(event.waitSeconds) + ' секунд.'); }
+      notify();
+      return;
+    }
+    if (event.type === 'repairJobDone' && repairPending) {
+      var finishedJob = repairPending; repairPending = null;
+      if (event.ok) {
+        var finishedState = getState();
+        for (var fj = 0; fj < finishedState.ownedVehicles.length; fj++) if (finishedState.ownedVehicles[fj].id === finishedJob.vehicleId) finishedState.ownedVehicles[fj].condition = 100;
+        save(finishedState);
+        window.BeamPhone.world.notify('bank', 'Ремонт завершён', 'Автомобиль отремонтирован.');
+      } else {
+        rollbackRepairPayment(finishedJob, 'Возврат за неудачный ремонт');
+        window.BeamPhone.world.notify('bank', 'Ремонт', 'Ремонт не удался, оплата возвращена.');
+      }
+      notify();
+      return;
+    }
     if (event.type === 'careerCatalog') {
       window.BeamPhone.taxiCareerCatalog = Array.isArray(event.list) ? event.list : [];
       notify();
@@ -423,6 +477,8 @@
     addOwnedVehicle: addOwnedVehicle,
     purchaseVehicle: purchaseVehicle,
     repairActiveVehicle: repairActiveVehicle,
+    requestRepairPoints: requestRepairPoints,
+    repairAtPoint: repairAtPoint,
     repairDebt: function () { return getState().repairDebtMinor; },
     debugGrantRub: debugGrantRub,
     debugAddXp: debugAddXp,
