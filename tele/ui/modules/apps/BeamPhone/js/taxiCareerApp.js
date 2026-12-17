@@ -1,0 +1,107 @@
+// BeamPhone Taxi Career app: first playable career screen.
+(function () {
+  'use strict';
+  window.BeamPhone = window.BeamPhone || {};
+
+  var core = null, view = null, career = null;
+
+  var I18N = {
+    tcTitle: { ru: 'Карьера таксиста', en: 'Taxi career' },
+    tcStartTitle: { ru: 'Начни свой путь', en: 'Start your journey' },
+    tcStartText: { ru: 'Начни с нуля, выполняй заказы, развивай навыки и постепенно собирай собственный автопарк.', en: 'Start from zero, complete trips, improve your skills and build your own fleet.' },
+    tcStart: { ru: 'Начать карьеру', en: 'Start career' },
+    tcLevel: { ru: 'Уровень', en: 'Level' },
+    tcXp: { ru: 'Опыт', en: 'Experience' },
+    tcRep: { ru: 'Репутация', en: 'Reputation' },
+    tcTrips: { ru: 'Выполнено поездок', en: 'Completed trips' },
+    tcFleet: { ru: 'Машин в гараже', en: 'Vehicles in garage' },
+    tcDistance: { ru: 'Общий пробег', en: 'Total distance' },
+    tcSkills: { ru: 'Навыки', en: 'Skills' },
+    tcDriving: { ru: 'Вождение', en: 'Driving' },
+    tcService: { ru: 'Обслуживание клиентов', en: 'Customer service' },
+    tcNavigation: { ru: 'Навигация', en: 'Navigation' },
+    tcMechanic: { ru: 'Механика', en: 'Mechanics' },
+    tcComing: { ru: 'Следующий этап', en: 'Next step' },
+    tcComingText: { ru: 'Подключим стартовые деньги, первую машину и реальные выплаты после проверки этого экрана в игре.', en: 'Starting money, the first car and real payouts will be connected after this screen is tested in-game.' },
+    tcStarted: { ru: 'Карьера создана', en: 'Career created' }
+  };
+
+  function t(key) { return core.t(key); }
+  function fmtDistance(m) {
+    m = Math.max(0, Number(m) || 0);
+    return m >= 1000 ? (m / 1000).toFixed(1).replace('.', ',') + ' км' : Math.round(m) + ' м';
+  }
+  function html() {
+    return '<div class="tc-app">' +
+      '<header class="tc-header"><div class="tc-kicker">BEAMPHONE • EARTHNG</div><h1 data-i18n="tcTitle">Карьера таксиста</h1></header>' +
+      '<div class="tc-content" data-tc="content"></div>' +
+    '</div>';
+  }
+  function renderStart() {
+    return '<section class="tc-start-card">' +
+      '<div class="tc-emblem">✦</div>' +
+      '<h2 data-i18n="tcStartTitle">Начни свой путь</h2>' +
+      '<p data-i18n="tcStartText">Начни с нуля, выполняй заказы, развивай навыки и постепенно собирай собственный автопарк.</p>' +
+      '<button class="tc-primary" data-tc-action="start" data-i18n="tcStart">Начать карьеру</button>' +
+      '</section>' +
+      '<div class="tc-footnote">На этом этапе создаётся профиль карьеры. Деньги и автомобиль не выдаются автоматически.</div>';
+  }
+  function skillRow(key, value) {
+    var n = Math.max(0, Math.min(100, Number(value) || 0));
+    return '<div class="tc-skill"><div><span data-i18n="' + key + '">' + t(key) + '</span><b>' + n + '/100</b></div><i><em style="width:' + n + '%"></em></i></div>';
+  }
+  function renderActive(s) {
+    var xpInto = s.xp, level = 1;
+    while (level < s.level) { xpInto -= level * 100; level++; }
+    var need = level * 100;
+    var pct = Math.max(0, Math.min(100, need ? xpInto / need * 100 : 0));
+    return '<section class="tc-level-card"><div class="tc-level-top"><div><small data-i18n="tcLevel">Уровень</small><strong>' + s.level + '</strong></div><div class="tc-xp"><span data-i18n="tcXp">Опыт</span><b>' + s.xp + ' XP</b></div></div>' +
+      '<div class="tc-progress"><i style="width:' + pct + '%"></i></div><div class="tc-progress-label">' + Math.max(0, xpInto) + ' / ' + need + ' XP</div></section>' +
+      '<div class="tc-stats">' +
+      '<div class="tc-stat"><span data-i18n="tcRep">Репутация</span><b>' + s.reputation + '/100</b></div>' +
+      '<div class="tc-stat"><span data-i18n="tcTrips">Выполнено поездок</span><b>' + s.stats.completedTrips + '</b></div>' +
+      '<div class="tc-stat"><span data-i18n="tcFleet">Машин в гараже</span><b>' + s.ownedVehicles.length + '</b></div>' +
+      '<div class="tc-stat"><span data-i18n="tcDistance">Общий пробег</span><b>' + fmtDistance(s.stats.distanceMeters) + '</b></div>' +
+      '</div>' +
+      '<section class="tc-section"><h3 data-i18n="tcSkills">Навыки</h3>' +
+      skillRow('tcDriving', s.skills.driving) + skillRow('tcService', s.skills.customerService) +
+      skillRow('tcNavigation', s.skills.navigation) + skillRow('tcMechanic', s.skills.mechanic) + '</section>' +
+      '<section class="tc-next"><b data-i18n="tcComing">Следующий этап</b><p data-i18n="tcComingText">Подключим стартовые деньги, первую машину и реальные выплаты после проверки этого экрана в игре.</p></section>';
+  }
+  function render() {
+    if (!view) return;
+    career = window.BeamPhone.taxiCareer;
+    if (!career) return;
+    var s = career.get();
+    var content = view.querySelector('[data-tc="content"]');
+    if (!content) return;
+    content.innerHTML = s.status === 'active' ? renderActive(s) : renderStart();
+    core.translate(content);
+  }
+  function wire() {
+    view.addEventListener('click', function (ev) {
+      var btn = ev.target;
+      while (btn && btn !== view && !btn.getAttribute('data-tc-action')) btn = btn.parentNode;
+      if (!btn || btn === view) return;
+      if (btn.getAttribute('data-tc-action') === 'start') {
+        var result = career.start({});
+        if (result && result.ok) render();
+      }
+    });
+  }
+  function mount(c) {
+    core = c;
+    career = window.BeamPhone.taxiCareer;
+    if (!career) { console.error('[BeamPhone] taxiCareer core is unavailable'); return; }
+    core.addI18n(I18N);
+    view = core.addView('career', html(), 'open-career');
+    if (!view) return;
+    wire();
+    render();
+    career.onChange(function () { if (core.currentView() === 'career') render(); });
+  }
+  (window.BeamPhone.apps = window.BeamPhone.apps || []).push({
+    mount: mount,
+    onShow: function (name) { if (name === 'career') render(); }
+  });
+})();
