@@ -416,6 +416,7 @@ local function scanStep()
     stations = { gas = cluster(scan.gas), ev = cluster(scan.ev), repair = cluster(scan.repair) }
     if #stations.repair == 0 then stations.repair = stations.gas end
     emit({ type = 'scanned', gas = #stations.gas, ev = #stations.ev, repair = #stations.repair })
+    if M.repairScan then M.repairScan() end
   end
 end
 
@@ -630,7 +631,8 @@ M.onUpdate = function(dtReal, dtSim)
   if repairJob then
     repairJob.remaining = repairJob.remaining - math.max(0, dtReal)
     if repairJob.remaining <= 0 then
-      local target = repairJob.vehicleId and be:getObjectByID(repairJob.vehicleId) or playerVeh()
+      local target = playerVeh()
+      if repairJob.vehicleId then pcall(function() target = be:getObjectByID(repairJob.vehicleId) end)
       repairJob = nil
       if target then
         ignoreResetUntil = clock + 4
@@ -643,6 +645,14 @@ M.onUpdate = function(dtReal, dtSim)
   end
   local v = playerVeh()
   if not v then return end
+  if not isWalker(v) then
+    damagePoll = damagePoll + dtReal
+    if damagePoll >= 0.75 then
+      damagePoll = 0
+      local cmd = "local n=0; local ok,d=pcall(function() return beamstate.getPartDamageData() end); if ok and type(d)=='table' then for _ in pairs(d) do n=n+1 end end; local e=tonumber(beamstate.damage) or 0; obj:queueGameEngineLua(string.format('extensions.beamphone_world.onDamageSummary(%d,%d,%.3f)', obj:getID(),n,e))"
+      pcall(function() v:queueLuaCommand(cmd) end)
+    end
+  end
 
   camAcc = camAcc + dtReal
   if camAcc >= 0.1 then
