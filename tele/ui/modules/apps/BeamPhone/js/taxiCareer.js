@@ -253,7 +253,7 @@
     if (s.status !== 'active' || !s.activeVehicleId) return { ok: false, error: 'no_active_vehicle' };
     if (repairPending) return { ok: false, error: 'repair_pending' };
     if (!bank || !bank.isRegistered || !bank.isRegistered()) return { ok: false, error: 'bank_unavailable' };
-    var price = profile.fromUsd(20);
+    var price = profile.fromUsd(100 / 90);
     var took = bank.debit(price, 'career', 'Ремонт автомобиля', false);
     if (!took) return { ok: false, error: 'insufficient_funds' };
     repairPending = { vehicleId: s.activeVehicleId, paidMinor: took };
