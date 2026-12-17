@@ -226,6 +226,7 @@
     return { ok: true, state: copy(s) };
   }
   var purchasePending = null;
+  var repairPending = null;
 
   function purchaseVehicle(entry) {
     var s = getState(), bank = window.BeamPhone.bank, profile = window.BeamPhone.profile;
@@ -247,6 +248,24 @@
     return { ok: true, pending: true, priceMinor: priceMinor };
   }
 
+  function repairActiveVehicle() {
+    var s = getState(), bank = window.BeamPhone.bank, profile = window.BeamPhone.profile;
+    if (s.status !== 'active' || !s.activeVehicleId) return { ok: false, error: 'no_active_vehicle' };
+    if (repairPending) return { ok: false, error: 'repair_pending' };
+    if (!bank || !bank.isRegistered || !bank.isRegistered()) return { ok: false, error: 'bank_unavailable' };
+    var price = profile.fromUsd(20);
+    var took = bank.debit(price, 'career', 'Ремонт автомобиля', false);
+    if (!took) return { ok: false, error: 'insufficient_funds' };
+    repairPending = { vehicleId: s.activeVehicleId, paidMinor: took };
+    if (!window.BeamPhone.bridge || !window.BeamPhone.bridge.world) {
+      bank.credit(took, 'career', 'Возврат за несостоявшийся ремонт');
+      repairPending = null;
+      return { ok: false, error: 'bridge_unavailable' };
+    }
+    window.BeamPhone.bridge.world('repair');
+    return { ok: true, pending: true };
+  }
+
   function spawnOwnedVehicle(vehicleId) {
     var s = getState(), v = null, catalog = window.BeamPhone.taxiCareerCatalog || [];
     for (var i = 0; i < s.ownedVehicles.length; i++) if (s.ownedVehicles[i].id === vehicleId) v = s.ownedVehicles[i];
@@ -265,6 +284,21 @@
     if (event.type === 'careerCatalog') {
       window.BeamPhone.taxiCareerCatalog = Array.isArray(event.list) ? event.list : [];
       notify();
+    }
+    if (event.type === 'repaired' && repairPending) {
+      var repair = repairPending; repairPending = null;
+      var bankForRepair = window.BeamPhone.bank;
+      if (event.ok) {
+        var repairedState = getState();
+        for (var ri = 0; ri < repairedState.ownedVehicles.length; ri++) {
+          if (repairedState.ownedVehicles[ri].id === repair.vehicleId) repairedState.ownedVehicles[ri].condition = 100;
+        }
+        save(repairedState);
+      } else if (bankForRepair && bankForRepair.credit) {
+        bankForRepair.credit(repair.paidMinor, 'career', 'Возврат за несостоявшийся ремонт');
+      }
+      notify();
+      return;
     }
     if (event.type !== 'careerSpawn' || !purchasePending) return;
     var pending = purchasePending;
@@ -304,6 +338,7 @@
     addReputation: addReputation,
     addOwnedVehicle: addOwnedVehicle,
     purchaseVehicle: purchaseVehicle,
+    repairActiveVehicle: repairActiveVehicle,
     spawnOwnedVehicle: spawnOwnedVehicle,
     setActiveVehicle: setActiveVehicle,
     removeOwnedVehicle: removeOwnedVehicle,
