@@ -313,10 +313,15 @@ M.careerSpawn = function(id, playerLevel, spawnMode)
         target = nil
         if lastCarId then pcall(function() target = be:getObjectByID(lastCarId) end) end
       end
-      if core_vehicles and core_vehicles.replaceVehicle then
-        veh = core_vehicles.replaceVehicle(item.model, options, target, false)
+      if not core_vehicles or not core_vehicles.replaceVehicle then error('replace_api_unavailable') end
+      if target and not isWalker(target) then
+        -- The standard two-argument form is BeamNG's normal "replace player vehicle"
+        -- path. Passing an explicit object is only needed when the player is on foot.
+        veh = core_vehicles.replaceVehicle(item.model, options)
+      elseif target then
+        veh = core_vehicles.replaceVehicle(item.model, options, target)
       else
-        error('replace_api_unavailable')
+        error('no_vehicle_to_replace')
       end
     end
   end)
