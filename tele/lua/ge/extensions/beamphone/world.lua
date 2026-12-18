@@ -308,20 +308,20 @@ M.careerSpawn = function(id, playerLevel, spawnMode)
       -- "Replace current" must use BeamNG's replacement API, not spawn+enter.
       -- Passing the current object explicitly prevents the new vehicle from
       -- being placed beside the old one.
-      local target = playerVeh()
-      if not target or isWalker(target) then
-        target = nil
-        if lastCarId then pcall(function() target = be:getObjectByID(lastCarId) end) end
-      end
+      local current = playerVeh()
       if not core_vehicles or not core_vehicles.replaceVehicle then error('replace_api_unavailable') end
-      if target and not isWalker(target) then
-        -- The standard two-argument form is BeamNG's normal "replace player vehicle"
-        -- path. Passing an explicit object is only needed when the player is on foot.
+      if current and not isWalker(current) then
+        -- The standard two-argument form is BeamNG's normal "replace player vehicle" path.
         veh = core_vehicles.replaceVehicle(item.model, options)
-      elseif target then
-        veh = core_vehicles.replaceVehicle(item.model, options, target)
       else
-        error('no_vehicle_to_replace')
+        -- When on foot, explicitly target the last car instead of the walking vehicle.
+        local lastTarget = nil
+        if lastCarId then pcall(function() lastTarget = be:getObjectByID(lastCarId) end) end
+        if lastTarget and not isWalker(lastTarget) then
+          veh = core_vehicles.replaceVehicle(item.model, options, lastTarget)
+        else
+          error('no_vehicle_to_replace')
+        end
       end
     end
   end)
