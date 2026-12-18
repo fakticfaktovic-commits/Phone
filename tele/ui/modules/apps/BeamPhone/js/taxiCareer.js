@@ -262,12 +262,15 @@
   }
 
   function repairCostFor(vehicle, profile, damageParts, damageEnergy) {
-    var base = profile.fromUsd(500 / 90);
-    var paid = Math.max(0, Number(vehicle && vehicle.purchasePriceMinor) || 0);
-    var condition = Math.max(0, Math.min(100, Number(vehicle && vehicle.condition) || 50));
-    var parts = Math.max(0, Number(damageParts) || 0);
-    var damageFactor = parts > 0 ? Math.min(0.90, 0.20 + parts * 0.06 + Math.min(0.20, Math.max(0, Number(damageEnergy) || 0) / 1000000)) : Math.max(0.20, (100 - condition) / 100);
-    return Math.max(base, Math.floor(paid * damageFactor * 0.45) + base);
+    // Price repairs from the actual damage snapshot, not as a large percentage
+    // of the car's purchase price. All values below are RUB; convert only once
+    // at the BeamPhone profile currency boundary.
+    var parts = Math.max(0, Math.min(20, Number(damageParts) || 0));
+    var energy = Math.max(0, Number(damageEnergy) || 0);
+    var partCostRub = parts * 300;
+    var energyCostRub = Math.min(2500, Math.floor(energy / 500000) * 250);
+    var repairRub = Math.max(500, Math.min(10000, 500 + partCostRub + energyCostRub));
+    return profile.fromUsd(repairRub / 90);
   }
 
   function chargeRepair(costMinor, title) {
