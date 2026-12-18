@@ -342,6 +342,79 @@ M.careerSpawn = function(id, playerLevel, spawnMode)
   emit({ type = 'careerSpawn', ok = true, id = item.id, model = item.model, vehicleId = vid, spawnMode = num(spawnMode, 0) })
 end
 
+
+-- ------------------------------------------------------------------ dealership: every model installed in the user's BeamNG library
+local DEALERSHIP_CATALOG = nil
+local function dealershipName(model, key)
+  return tostring(model.Name or model.name or model.Brand and (model.Brand .. ' ' .. key) or key)
+end
+
+M.dealershipCatalog = function()
+  local ok, data = pcall(function() return core_vehicles.getModelList(true) end)
+  local models = ok and data and data.models or {}
+  local list, cache = {}, {}
+  for _, row in ipairs(models) do
+    local key = tostring(row.key or row.model_key or '')
+    if key ~= '' and #list < 600 then
+      local got, info = pcall(function() return core_vehicles.getModel(key) end)
+      if got and type(info) == 'table' then
+        local model = info.model or info
+        local configs = info.configs or {}
+        local cfgList = {}
+        local bestValue = num(model.Value or model.value, 0)
+        for cfgKey, cfg in pairs(configs) do
+          if type(cfg) == 'table' and #cfgList < 80 then
+            local value = num(cfg.Value or cfg.value, 0)
+            if value > 0 and (bestValue <= 0 or value < bestValue) then bestValue = value end
+            cfgList[#cfgList + 1] = { key = tostring(cfgKey), name = tostring(cfg.Name or cfg.name or cfgKey), value = value }
+          end
+        end
+        table.sort(cfgList, function(a,b) return a.name < b.name end)
+        local name = tostring(row.Name or row.name or model.Name or model.name or key)
+        local brand = tostring(row.Brand or row.brand or model.Brand or model.brand or '')
+        local kind = tostring(row.Type or row.type or model.Type or model.type or '')
+        local body = tostring(row.BodyStyle or row.bodyStyle or model.BodyStyle or model.bodyStyle or '')
+        local preview = tostring(row.preview or row.Preview or model.preview or model.Preview or '')
+        if preview == '' then preview = '/vehicles/' .. key .. '/' .. key .. '.jpg' end
+        local priceRub = bestValue > 0 and math.floor(bestValue * 90) or 250000
+        local id = #list + 1
+        local entry = { id = id, model = key, name = name, brand = brand, type = kind, bodyStyle = body, preview = preview, priceRub = math.max(50000, priceRub), configs = cfgList }
+        list[#list + 1] = entry
+        cache[id] = { model = key, configs = cfgList }
+      end
+    end
+  end
+  DEALERSHIP_CATALOG = cache
+  emit({ type = 'dealershipCatalog', list = list, total = #list })
+end
+
+M.dealershipSpawn = function(id, configIndex, mode)
+  local item = DEALERSHIP_CATALOG and DEALERSHIP_CATALOG[num(id, -1)]
+  if not item then emit({ type = 'dealershipSpawn', ok = false, id = num(id, -1), reason = 'catalog_expired' }); return end
+  local options = {}
+  local cfg = item.configs[num(configIndex, 0)]
+  if cfg and cfg.key and cfg.key ~= '' then options.config = cfg.key end
+  local ok, veh = pcall(function()
+    if num(mode, 0) == 1 then
+      return core_vehicles.spawnNewVehicle(item.model, options)
+    end
+    local current = playerVeh()
+    if current and not isWalker(current) then
+      return core_vehicles.replaceVehicle(item.model, options)
+    end
+    error('no_vehicle_to_replace')
+  end)
+  if not ok or not veh then
+    log('E', 'beamphone', 'dealershipSpawn failed: ' .. tostring(veh or 'spawn_failed'))
+    emit({ type = 'dealershipSpawn', ok = false, id = num(id, -1), reason = 'spawn_failed' })
+    return
+  end
+  local vid = nil
+  if type(veh) == 'number' then vid = veh else pcall(function() vid = veh:getID() end) end
+  if vid then lastCarId = vid end
+  emit({ type = 'dealershipSpawn', ok = true, id = num(id, -1), vehicleId = vid, model = item.model, config = cfg and cfg.key or '' })
+end
+
 -- ------------------------------------------------------------------ stations (gas + charging)
 -- Found among the level's static objects: a pump / charger shape or an object named like one. Every provider is optional.
 local GAS_WORDS = { 'gas_station', 'gasstation', 'gas_pump', 'gaspump', 'fuel_pump', 'fuelpump', 'fuel_station', 'fuelstation', 'petrol', 'gasoline', 'gas_canopy', 'pump_island' }
