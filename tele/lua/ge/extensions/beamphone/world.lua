@@ -345,17 +345,13 @@ end
 
 -- ------------------------------------------------------------------ dealership: every model installed in the user's BeamNG library
 local DEALERSHIP_CATALOG = nil
-local function dealershipName(model, key)
-  return tostring(model.Name or model.name or model.Brand and (model.Brand .. ' ' .. key) or key)
-end
-
 M.dealershipCatalog = function()
   local ok, data = pcall(function() return core_vehicles.getModelList(true) end)
   local models = ok and data and data.models or {}
   local list, cache = {}, {}
   for _, row in ipairs(models) do
     local key = tostring(row.key or row.model_key or '')
-    if key ~= '' and #list < 600 then
+    if key ~= '' then
       local got, info = pcall(function() return core_vehicles.getModel(key) end)
       if got and type(info) == 'table' then
         local model = info.model or info
@@ -363,7 +359,7 @@ M.dealershipCatalog = function()
         local cfgList = {}
         local bestValue = num(model.Value or model.value, 0)
         for cfgKey, cfg in pairs(configs) do
-          if type(cfg) == 'table' and #cfgList < 40 then
+          if type(cfg) == 'table' then
             local value = num(cfg.Value or cfg.value, 0)
             if value > 0 and (bestValue <= 0 or value < bestValue) then bestValue = value end
             cfgList[#cfgList + 1] = { key = tostring(cfgKey), name = tostring(cfg.Name or cfg.name or cfgKey), value = value, preview = tostring(cfg.preview or cfg.Preview or '') }
