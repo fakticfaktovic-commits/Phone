@@ -40,7 +40,7 @@
       return '<article class="dealer-card"><div class="dealer-photo"><img loading="lazy" src="' + esc(image) + '" alt="' + esc(car.name) + '" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'no-photo\')"><span class="dealer-photo-fallback">🚘</span><span class="dealer-tag">' + esc(car.type || car.bodyStyle || 'Автомобиль') + '</span></div><div class="dealer-card-body"><div class="dealer-brand">' + esc(car.brand || 'BEAMNG LIBRARY') + '</div><h2>' + esc(car.name || car.model) + '</h2><div class="dealer-model-id">' + esc(car.model) + '</div><div class="dealer-price">' + esc(rub(car.priceRub)) + '</div>' + configHtml + '<div class="dealer-actions"><button type="button" data-dealer-action="test" data-id="' + car.id + '">Тест-драйв</button><button type="button" class="dealer-buy" data-dealer-action="buy" data-id="' + car.id + '">Купить</button></div></div></article>';
     }).join('');
   }
-  function selectedConfig(car) {
+  function priceFor(car, configIndex) {\n    var cfg = car.configs && car.configs[configIndex - 1];\n    return cfg && Number(cfg.value) > 0 ? Math.max(50000, Math.floor(Number(cfg.value) * 90)) : (Number(car.priceRub) || 250000);\n  }\n  function updateCardPrice(car) {\n    var node = view.querySelector('[data-dealer-price=\"' + car.id + '\"]');\n    if (node) node.textContent = rub(priceFor(car, selectedConfig(car)));\n  }\n  function selectedConfig(car) {
     var select = view.querySelector('[data-dealer-config="' + car.id + '"]');
     return select ? Math.max(1, Number(select.value) || 1) : 1;
   }
@@ -58,7 +58,7 @@
         window.BeamPhone.world.notify('bank', 'Автосалон', 'Сначала зарегистрируй счёт BeamBank.');
         return;
       }
-      var priceMinor = window.BeamPhone.profile.fromUsd((Number(car.priceRub) || 250000) / 90);
+      var priceMinor = window.BeamPhone.profile.fromUsd(priceFor(car, configIndex) / 90);
       var paid = bank.debit(priceMinor, 'dealership', 'Покупка автомобиля: ' + car.name, false);
       if (!paid) {
         window.BeamPhone.world.notify('bank', 'Автосалон', 'Недостаточно денег на счёте для покупки.');
@@ -121,7 +121,7 @@
         if (car) startSpawn(car, selectedConfig(car), 1, action === 'buy');
       }
     });
-    var search = view.querySelector('[data-dealer-search]');
+    view.addEventListener('change', function (ev) {\n      var select = ev.target;\n      if (select && select.hasAttribute('data-dealer-config')) { var car = findCar(select.getAttribute('data-dealer-config')); if (car) updateCardPrice(car); }\n    });\n    var search = view.querySelector('[data-dealer-search]');
     search.addEventListener('input', function () { filterText = String(search.value || '').toLowerCase().trim(); render(); var next = view.querySelector('[data-dealer-search]'); if (next) { next.value = search.value; next.focus(); next.setSelectionRange(next.value.length,next.value.length); } });
   }
   function mount(c) {
