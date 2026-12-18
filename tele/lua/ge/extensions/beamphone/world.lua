@@ -363,10 +363,10 @@ M.dealershipCatalog = function()
         local cfgList = {}
         local bestValue = num(model.Value or model.value, 0)
         for cfgKey, cfg in pairs(configs) do
-          if type(cfg) == 'table' and #cfgList < 80 then
+          if type(cfg) == 'table' and #cfgList < 40 then
             local value = num(cfg.Value or cfg.value, 0)
             if value > 0 and (bestValue <= 0 or value < bestValue) then bestValue = value end
-            cfgList[#cfgList + 1] = { key = tostring(cfgKey), name = tostring(cfg.Name or cfg.name or cfgKey), value = value }
+            cfgList[#cfgList + 1] = { key = tostring(cfgKey), name = tostring(cfg.Name or cfg.name or cfgKey), value = value, preview = tostring(cfg.preview or cfg.Preview or '') }
           end
         end
         table.sort(cfgList, function(a,b) return a.name < b.name end)
