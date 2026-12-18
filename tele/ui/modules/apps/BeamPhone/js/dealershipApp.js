@@ -131,7 +131,7 @@
     });
     view.addEventListener('change', function (ev) {
       var select = ev.target;
-      if (select && select.hasAttribute('data-dealer-config')) { var car = findCar(select.getAttribute('data-dealer-config')); if (car) updateCardPrice(car); }
+      if (select && select.hasAttribute('data-dealer-config')) { var car = findCar(select.getAttribute('data-dealer-config')); if (car) { updateCardPrice(car); var opt = select.options[select.selectedIndex]; var img = view.querySelector('[data-dealer-image=\"' + car.id + '\"]'); if (img) img.src = (opt && opt.getAttribute('data-preview')) || car.preview || ('/vehicles/' + car.model + '/' + car.model + '.jpg'); } }
     });
     var search = view.querySelector('[data-dealer-search]');
     search.addEventListener('input', function () { filterText = String(search.value || '').toLowerCase().trim(); render(); var next = view.querySelector('[data-dealer-search]'); if (next) { next.value = search.value; next.focus(); next.setSelectionRange(next.value.length,next.value.length); } });
