@@ -88,7 +88,7 @@
         return '<div class="tc-stat" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0"><div><b>' + esc(v.name) + '</b><small style="display:block;opacity:.65">' + esc(v.category || 'Автомобили') + ' · ' + window.BeamPhone.profile.fmt(price) + ' · Ур. ' + requiredLevel + (Number(v.condition) < 30 ? ' · Под восстановление' : '') + '</small></div>' + status + '</div>';
       }).join('') : '<p>Загружаем список доступных автомобилей…</p>') +
       '</section>' +
-      '<section class="tc-next"><b>Обслуживание</b><p>Стоимость ремонта рассчитывается от цены машины и её состояния. Если денег не хватает, разница оформляется в аварийный кредит с возвратом 3× суммы; 30% будущих заработков пойдёт на погашение.</p><button type="button" data-tc-action="open-tow">Открыть приложение «Эвакуатор»</button><button type="button" data-tc-action="fuel">Заправить автомобиль</button><p>Топливо оплачивается по фактическому объёму через BeamBank.</p></section>' +
+      '<section class="tc-next"><b>Обслуживание</b><p>Стоимость ремонта зависит от количества повреждённых узлов и тяжести повреждений; лимит — 10 000 ₽ без учёта эвакуации. Если денег не хватает, разница оформляется в аварийный кредит с возвратом 3× суммы; 30% будущих заработков пойдёт на погашение.</p><button type="button" data-tc-action="open-tow">Открыть приложение «Эвакуатор»</button><button type="button" data-tc-action="fuel">Заправить автомобиль</button><p>Топливо оплачивается по фактическому объёму через BeamBank.</p></section>' +
       '<section class="tc-section tc-debug"><h3>DEBUG / ТЕСТИРОВАНИЕ</h3><p>Тестовые начисления идут на BeamBank в рублёвом эквиваленте.</p>' +
       '<div class="tc-debug-row"><button type="button" data-tc-action="debug-cash" data-amount="1000">+1 000 ₽</button><button type="button" data-tc-action="debug-cash" data-amount="10000">+10 000 ₽</button><button type="button" data-tc-action="debug-cash" data-amount="1000000">+1 000 000 ₽</button></div>' +
       '<div class="tc-debug-row"><button type="button" data-tc-action="debug-xp" data-amount="100">+100 XP</button><button type="button" data-tc-action="debug-xp" data-amount="1000">+1 000 XP</button><button type="button" data-tc-action="debug-rep" data-amount="10">+10 репутации</button></div>' +
@@ -106,8 +106,10 @@
     for (var i = 0; i < s.ownedVehicles.length; i++) if (s.ownedVehicles[i].id === s.activeVehicleId) active = s.ownedVehicles[i];
     var points = window.BeamPhone.taxiRepairPoints || [], scanning = !!window.BeamPhone.taxiRepairPointsScanning;
     var damage = window.BeamPhone.taxiDamageSnapshot || {};
-    var factor = Math.min(0.90, 0.20 + Math.max(0, Number(damage.parts) || 0) * 0.06 + Math.min(0.20, Math.max(0, Number(damage.energy) || 0) / 1000000));
-    var repairCost = active ? window.BeamPhone.profile.fromUsd(500 / 90) + Math.floor((Number(active.purchasePriceMinor) || 0) * factor * 0.45) : window.BeamPhone.profile.fromUsd(500 / 90);
+    var damageParts = Math.max(0, Math.min(20, Number(damage.parts) || 0));
+    var damageEnergy = Math.max(0, Number(damage.energy) || 0);
+    var repairRub = Math.max(500, Math.min(10000, 500 + damageParts * 300 + Math.min(2500, Math.floor(damageEnergy / 500000) * 250)));
+    var repairCost = window.BeamPhone.profile.fromUsd(repairRub / 90);
     var body = '<section class="tc-section"><h3>Текущий автомобиль</h3><b>' + esc(active ? active.name : 'Текущий автомобиль (включая стартовую машину)') + '</b><p>' + (active ? ('Состояние: ' + Math.round(Number(active.condition) || 0) + '% · повреждённых узлов: ' + (Number(damage.parts) || 0)) : 'Эвакуатор будет обслуживать машину, на которой ты сейчас ездишь или ездил последней.') + '</p><button type="button" data-tow-action="scan">Найти мастерские и точки эвакуации</button></section>';
     if (s.repairDebtMinor > 0) body += '<section class="tc-section"><b>Долг за ремонт: ' + window.BeamPhone.profile.fmt(s.repairDebtMinor) + '</b><p>30% будущего заработка автоматически направляется на погашение.</p></section>';
     body += '<section class="tc-section"><h3>Куда эвакуировать</h3>';
